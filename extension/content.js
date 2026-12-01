@@ -85,6 +85,8 @@
   ];
 
   let host, clipEl, caretEl, mirrorEl, mirrorText, hideStyle, hideSheet, blinkAnim;
+  let hostAt = null; // the host's rect on the last frame, see pinHost()
+  let pinned = false;
   let active = null;
   let rafId = 0;
   let shown = false;
@@ -165,6 +167,26 @@
 
   function setHide(on) {
     if (hideSheet) hideSheet.disabled = !on || keepNative;
+  }
+
+  // The caret fades out after focus leaves, but by then the :focus anchor has
+  // moved to whatever took focus (the tab button you clicked) or gone with the
+  // hiding rule, and the host would drop to 0,0. The fading caret would flash
+  // in the page's top-left corner. So the host holds the spot it had on the
+  // last frame until the next field takes it.
+  function pinHost() {
+    if (!hostAt) return;
+    host.style.setProperty('left', hostAt.left + 'px', 'important');
+    host.style.setProperty('top', hostAt.top + 'px', 'important');
+    hostAt = null;
+    pinned = true;
+  }
+
+  function unpinHost() {
+    hostAt = null;
+    if (!pinned) return;
+    pinned = false;
+    host.style.cssText = HOST_CSS;
   }
 
   function setShown(on) {
@@ -304,6 +326,7 @@
       pos: null,
       tgt: null,
     };
+    unpinHost();
     setHide(true);
     // Component styles inside a shadow tree can beat the document rule. Fall
     // back to an inline style, put back on blur.
@@ -321,6 +344,7 @@
     if (!active) return;
     if (active.inline) active.el.style.setProperty('caret-color', ...active.inline);
     active = null;
+    pinHost();
     setHide(false);
     setShown(false);
     if (rafId) cancelAnimationFrame(rafId);
@@ -844,6 +868,7 @@
       // or a scroll container moves, these numbers stay the same, so nothing
       // gets rewritten and Chrome's scrolling carries the caret by itself.
       const hr = host.getBoundingClientRect();
+      hostAt = hr;
       place(l - hr.left, t - hr.top, snap(clip.r) - l, snap(clip.b) - t, snap(vx) - l, snap(vy) - t, w, snap(st.pos.h * box.sy));
       if (settings.rainbow && settings.colorMode === 'custom') caretEl.style.background = rainbowColor();
       setShown(true);

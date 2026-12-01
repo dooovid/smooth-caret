@@ -313,11 +313,36 @@ And here.</textarea></div></div>
     el.value = 'changed@example.com';
     el.focus();
     check('focus() after the page changed the value puts it at the end', el.selectionStart === el.value.length, el.selectionStart);
+    el.setSelectionRange(4, 4);
+    el.type = 'email'; // React 19 sets every input's type on every render
+    check('setting type to "email" while focused keeps the caret readable',
+      el.selectionStart === 4 && el.type === 'email' && el.hasAttribute('data-smooth-caret-email'),
+      [el.selectionStart, el.getAttribute('type')]);
     away.focus();
     check('type="email" again after blur, nothing left behind',
       el.getAttribute('type') === 'email' && !el.hasAttribute('data-smooth-caret-email') && !el.hasAttribute('inputmode') && !el.validity.customError,
       el.outerHTML);
     return { passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok) };
+  };
+
+  // When focus leaves a field for something that isn't one (a button, say),
+  // the caret fades out where it was. It used to jump to the page's top-left
+  // corner for the fade, since the overlay's :focus anchor went with it.
+  window.runBlurChecks = async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const el = document.getElementById('plain');
+    el.scrollIntoView({ block: 'center' });
+    el.focus();
+    el.setSelectionRange(5, 5);
+    await frame();
+    await frame();
+    const before = __smoothCaretDebug.caretRect();
+    document.getElementById('open-dialog').focus();
+    await frame();
+    const after = __smoothCaretDebug.caretRect();
+    const ok = Math.abs(after.left - before.left) < 0.5 && Math.abs(after.top - before.top) < 0.5;
+    const name = 'the caret fades out where it was after focus leaves';
+    return ok ? { passed: 1, failed: [] } : { passed: 0, failed: [{ name, before, after }] };
   };
 </script>
 </body>
