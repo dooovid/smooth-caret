@@ -1,5 +1,10 @@
 /* The injected menu's window (dev/inject/menu.js). Everything inside it is styled
    by extension/popup.css, which the build puts ahead of this. */
+
+/* The menu's host is a popover, so it has a ::backdrop. A page rule written as
+   plain `::backdrop { … }` would paint it over the whole page. */
+:host::backdrop { display: none !important; }
+
 .window {
   position: fixed;
   top: 24px;

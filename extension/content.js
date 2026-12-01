@@ -71,7 +71,13 @@
     'z-index:2147483647', 'visibility:visible', 'opacity:1', 'transform:none',
     'filter:none', 'clip-path:none', 'contain:none',
   ].map((d) => d + '!important').join(';');
+  // The host is a popover, so it has a ::backdrop, and a page rule written as
+  // plain `::backdrop { … }` for its dialogs would paint it over the whole
+  // page for as long as the host is shown. Inline styles can't reach a
+  // pseudo-element; an !important rule from inside the shadow tree can, and it
+  // beats the page's.
   const SHADOW_CSS = `
+    :host::backdrop { display: none !important; }
     .clip { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden;
             opacity: 0; transition: opacity .12s ease; }
     .clip.on { opacity: 1; }
@@ -292,17 +298,29 @@
   }
 
   function evaluate() {
+    const focused = deepActive();
     // Focus has left the email field, or we've been switched off. Losing
     // window focus doesn't count: the field still has focus inside the page.
-    if (email && (!isOn() || deepActive() !== email.el)) stopEmail();
-    const el = isOn() && (TEST || document.hasFocus()) ? deepActive() : null;
+    if (email && (!isOn() || focused !== email.el)) stopEmail();
+    if (emailPaused && focused !== emailPaused) emailPaused = null;
+    const el = isOn() && (TEST || document.hasFocus()) ? focused : null;
+    // Here rather than on focusin alone, for a field that had focus before we
+    // were looking: one the page focused as it loaded, before this script ran.
+    if (el) startEmail(el);
     if (active && active.el === el) {
       loop();
       return;
     }
     deactivate();
+    // Turned down (the page draws its own caret, say), so it may as well be an
+    // email field again.
+    if (!activate(el) && email && email.el === el) stopEmail();
+  }
+
+  // Takes over el's caret if it's a field we can draw one for.
+  function activate(el) {
     const kind = kindOf(el);
-    if (!kind) return;
+    if (!kind) return false;
     ensureBuilt();
 
     // Read the page's own caret color with our hiding rule off. A transparent
@@ -313,7 +331,7 @@
     const cs = getComputedStyle(el);
     const color = caretColorOf(cs);
     const rect = el.getBoundingClientRect();
-    if (alphaOf(color) === 0 || rect.width < 4 || rect.height < 4 || num(cs.opacity) < 0.05) return;
+    if (alphaOf(color) === 0 || rect.width < 4 || rect.height < 4 || num(cs.opacity) < 0.05) return false;
 
     active = {
       el,
@@ -338,6 +356,7 @@
     lastClip = lastCaret = '';
     bumpTopLayer();
     loop();
+    return true;
   }
 
   function deactivate() {
@@ -641,23 +660,53 @@
   //   address work as before.
   // - Scripts: page.js, in the page's own world, makes the tagged field's
   //   `type` property say "email".
+  // - Value: a text field stores what's typed as it is, so the swap only lasts
+  //   while the text is something an email field stores as it is too:
+  //   printable ASCII with no spaces. When anything else is on its way in, the
+  //   field goes back to Chrome first, which trims and converts it as usual.
+  // The field also goes back to Chrome, its own caret included, when the swap
+  // can't be kept out of sight: the field's look changed with it (a rule in a
+  // stylesheet we can't read stopped applying), or the page put the
+  // attributes back.
   // Turning into a text field puts the caret at the start, so it's put back
   // where Chrome would have: everything selected after Tab, otherwise where it
   // was the last time the field had focus, or at the end if the page changed
-  // the value since. A click places the caret after this runs anyway.
+  // the value since. A mouse press places the caret itself.
   const EMAIL_TAG = 'data-smooth-caret-email';
   const EMAIL_TYPE = 'smooth-caret-email';
   const EMAIL_SELECTOR = /\[\s*type\s*=\s*(["']?)email\1(?:\s+[is])?\s*\]/gi;
   let email = null; // the field we've swapped, and what to put back
   let emailCheck = null;
+  let emailPaused = null; // a field left to Chrome until focus leaves it
+  const emailNative = new WeakSet(); // fields left to Chrome for good
   let tabbing = false; // a Tab press is moving focus right now
+  let pressPath = null; // what a mouse press that's happening right now is on
   const emailCarets = new WeakMap(); // field -> value and selection when focus left
+
+  // Text an email field stores exactly as it's typed. Chrome shows a punycode
+  // domain (xn--…) as Unicode, which a text field wouldn't.
+  function plainEmail(text) {
+    return /^[\x21-\x7e]*$/.test(text) && !/xn--/i.test(text);
+  }
+
+  // Every computed style of el, as one string.
+  function lookOf(el) {
+    const cs = getComputedStyle(el);
+    let look = '';
+    for (let i = 0; i < cs.length; i++) look += cs.getPropertyValue(cs[i]) + ';';
+    return look;
+  }
 
   function startEmail(el) {
     if (email && email.el !== el) stopEmail();
     if (email || !el || el.localName !== 'input' || el.type !== 'email') return;
     if (el.readOnly || el.disabled || !isOn()) return;
+    if (emailNative.has(el) || emailPaused === el || !plainEmail(el.value)) return;
     patchEmailRules(el);
+    // Reading the styles also starts the transitions that :focus sets off, so
+    // any that start after the swap are the swap's doing.
+    const look = lookOf(el);
+    const running = new Set(el.getAnimations());
     email = {
       el,
       type: el.getAttribute('type'),
@@ -671,12 +720,26 @@
     // Phones keep showing the keyboard with @ on it.
     if (email.inputMode === null) el.setAttribute('inputmode', 'email');
     el.setAttribute('type', EMAIL_TYPE);
+    // First, so a wrong address is still :invalid when the looks are compared.
+    syncEmailValidity();
+    // A rule we couldn't read or rewrite (one in a stylesheet from another
+    // origin) has stopped applying: the field looks different, or has set off
+    // towards a different look. It's Chrome's from now on.
+    if (lookOf(el) !== look || el.getAnimations().some((a) => !running.has(a))) {
+      releaseEmail(true);
+      if (tabbing) el.select();
+      return;
+    }
     const saved = emailCarets.get(el);
     const end = el.value.length;
-    if (tabbing) el.select();
-    else if (saved && saved.value === el.value) el.setSelectionRange(...saved.sel);
-    else if (saved || el.value !== el.defaultValue) el.setSelectionRange(end, end);
-    syncEmailValidity();
+    // A mouse press on the field is about to place the caret. Putting an old
+    // selection back first would make the press land on selected text, and
+    // Chrome keeps a selection that's pressed on.
+    if (!(pressPath && pressPath.includes(el))) {
+      if (tabbing) el.select();
+      else if (saved && saved.value === el.value) el.setSelectionRange(...saved.sel);
+      else if (saved || el.value !== el.defaultValue) el.setSelectionRange(end, end);
+    }
   }
 
   function stopEmail() {
@@ -691,6 +754,35 @@
     if (el.getAttribute('type') === EMAIL_TYPE) el.setAttribute('type', type);
     el.removeAttribute(EMAIL_TAG);
     if (inputMode === null) el.removeAttribute('inputmode');
+  }
+
+  // Hands the swapped field back to Chrome while it still has focus, its own
+  // caret included: for the rest of the page's life, or until focus leaves.
+  // Going from text to email leaves the caret where it is.
+  function releaseEmail(forGood) {
+    const { el } = email;
+    if (forGood) emailNative.add(el);
+    else emailPaused = el;
+    stopEmail();
+    if (active && active.el === el) deactivate();
+  }
+
+  // Whether the swap still stands. If the page has undone it, or put text in
+  // the field that Chrome stores differently, the field goes back to Chrome.
+  function emailHolds() {
+    const { el } = email;
+    // Libraries that morph the DOM (Phoenix LiveView, Livewire) put a field's
+    // attributes back on every update, so there's no keeping the swap up.
+    if (el.getAttribute('type') !== EMAIL_TYPE || !el.hasAttribute(EMAIL_TAG)) {
+      releaseEmail(true);
+      return false;
+    }
+    if (!plainEmail(el.value)) {
+      releaseEmail(false);
+      return false;
+    }
+    syncEmailValidity();
+    return true;
   }
 
   // Asks a hidden real email input whether the value is a valid address. It
@@ -839,9 +931,16 @@
         setShown(false);
         return;
       }
+      // The page can undo the email swap, or set the field's value, from script,
+      // with no event to go by.
+      if (email && email.el === st.el && !emailHolds()) return;
+      // The field no longer says where its caret is (the page changed its type
+      // to number, say), so there's nothing to draw. Its own caret comes back.
+      if (st.kind === 'field' && st.el.selectionStart == null) {
+        deactivate();
+        return;
+      }
       if (!paused) rafId = requestAnimationFrame(frame);
-      // Catches the page setting the value from script, which fires no input event.
-      if (email && email.el === st.el) syncEmailValidity();
       const dt = st.t ? Math.min(0.1, (now - st.t) / 1000) : 0;
       st.t = now;
       st.n++;
@@ -1121,15 +1220,30 @@
       tabbing = false;
     });
   }, true);
-  addEventListener('focusin', () => {
-    startEmail(deepActive());
-    evaluate();
-    // evaluate() can turn the field down (the page draws its own caret, say),
-    // and then it may as well be an email field again.
-    if (email && (!active || active.el !== email.el)) stopEmail();
+  // A press focuses the field during this same mousedown, so the path is gone
+  // again by the time a timer runs. See startEmail().
+  addEventListener('mousedown', (e) => {
+    pressPath = e.composedPath();
+    setTimeout(() => {
+      pressPath = null;
+    });
+  }, true);
+  addEventListener('focusin', () => evaluate(), true);
+  // Text that an email field stores differently is about to be typed, pasted
+  // or dropped in. The field goes back to Chrome before it lands.
+  addEventListener('beforeinput', (e) => {
+    if (email && !e.isComposing && typeof e.data === 'string' && !plainEmail(e.data) && deepActive() === email.el) {
+      releaseEmail(false);
+    }
   }, true);
   // Runs before the page's own input handlers, so they see the new validity.
-  addEventListener('input', syncEmailValidity, true);
+  // Text from an input method only counts once it's committed.
+  addEventListener('input', (e) => {
+    if (email && !e.isComposing) emailHolds();
+  }, true);
+  addEventListener('compositionend', () => {
+    if (email) emailHolds();
+  }, true);
   addEventListener('focusout', () => queueMicrotask(evaluate), true);
   addEventListener('focus', (e) => e.target === window && evaluate());
   addEventListener('blur', (e) => e.target === window && setShown(false));
