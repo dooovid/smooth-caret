@@ -237,6 +237,19 @@ And here.</textarea></div></div>
     claudeBar.style.height = r.height + 'px';
     claudeBar.style.color = getComputedStyle(ed).color;
   });
+  // On the line with the caret, claude.ai brings the browser's caret back
+  // with a zero-length animation that fills forwards. It beats the
+  // caret-color the line would inherit from the box.
+  let claudeLineAnim = null;
+  const showClaudeLineCaret = () => {
+    const ed = document.getElementById('claude');
+    const n = document.activeElement === ed && getSelection().focusNode;
+    const line = n ? (n.nodeType === 1 ? n : n.parentElement).closest('#claude > p') : null;
+    if (claudeLineAnim && claudeLineAnim.effect.target === line) return;
+    if (claudeLineAnim) claudeLineAnim.cancel();
+    claudeLineAnim = line && line.animate({ caretColor: 'auto' }, { duration: 0, fill: 'forwards' });
+  };
+  document.addEventListener('selectionchange', showClaudeLineCaret);
 
   document.getElementById('native').onchange = (e) => {
     document.body.classList.toggle('showing-native', e.target.checked);
@@ -614,7 +627,8 @@ And here.</textarea></div></div>
 
   // claude.ai's message box hides the browser's caret and draws its own. The
   // extension used to take that for an editor like CodeMirror and stay out, so
-  // there was no smooth caret on claude.ai at all.
+  // there was no smooth caret on claude.ai at all. Up to 1.0.6, the browser's
+  // caret that claude.ai brings back on the caret's line showed next to ours.
   window.runClaudeChecks = () => {
     const results = [];
     const check = (name, ok, detail) => results.push(ok ? { name, ok } : { name, ok, detail });
@@ -627,12 +641,17 @@ And here.</textarea></div></div>
     __smoothCaretDebug.tick();
     check('takes over the caret in the message box', __smoothCaretDebug.active === el, __smoothCaretDebug.active);
     check("hides claude.ai's own caret while it does", theirs() === '0', theirs());
+    // The selectionchange that sets it off comes later. Set it off now.
+    showClaudeLineCaret();
+    const lineCaret = () => getComputedStyle(el.querySelector('p')).caretColor;
+    check("hides the browser's caret claude.ai shows on the caret's line", lineCaret() === 'rgba(0, 0, 0, 0)', lineCaret());
     const was = __smoothCaretDebug.set({ colorMode: 'auto' });
     check('its caret is drawn in the text color, not the hidden caret-color', __smoothCaretDebug.caretColor() === getComputedStyle(el).color,
       [__smoothCaretDebug.caretColor(), getComputedStyle(el).color]);
     __smoothCaretDebug.set(was);
     away.focus();
     check("claude.ai's caret is back after blur", theirs() === '1', theirs());
+    check("so is the browser's caret on that line", lineCaret() !== 'rgba(0, 0, 0, 0)', lineCaret());
 
     // Any other editor that hides the caret to draw its own: hands off.
     claudeCaret.removeAttribute('data-caret');

@@ -84,10 +84,14 @@
     .caret { position: absolute; left: 0; top: 0; width: 2px; height: 0;
              border-radius: 1px; will-change: transform; }
   `;
-  // The second rule hides claude.ai's own caret while ours is drawn (see
-  // isClaudeComposer). Opacity rather than display, so it keeps the box their
-  // script measures and scrolls into view.
+  // The second rule reaches inside the field: a caret-color set on an element
+  // in it beats the one it would inherit, and claude.ai sets one on the line
+  // with the caret (see isClaudeComposer). Only the field itself is the
+  // anchor. The third hides claude.ai's drawn caret while ours is drawn.
+  // Opacity rather than display, so it keeps the box their script measures and
+  // scrolls into view.
   const HIDE_CSS = ':focus{caret-color:transparent!important;anchor-name:--smooth-caret}'
+    + ':focus *{caret-color:transparent!important}'
     + '[data-text-editor-root]:focus-within>[data-text-editor-layer]>[data-caret]{opacity:0!important}';
   const BLINK = [
     { opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.6 },
@@ -140,8 +144,8 @@
       applyBlink();
 
       // While enabled, this hides the native caret of whatever has focus and
-      // makes it the overlay's anchor. Shadow hosts match :focus too, and
-      // caret-color inherits into their shadow trees.
+      // everything inside it, and makes it the overlay's anchor. Shadow hosts
+      // match :focus too, and caret-color inherits into their shadow trees.
       hideStyle = document.createElement('style');
       hideStyle.textContent = HIDE_CSS;
     }
@@ -278,11 +282,13 @@
   }
 
   // claude.ai's message box hides the browser's caret (caret-color:
-  // transparent) and draws its own: a [data-caret] in a layer next to the text,
-  // moved by its script. Unlike CodeMirror's, its text and selection are the
+  // transparent) and has its own: a [data-caret] in a layer next to the text,
+  // moved by its script. On the line with the caret it can also bring the
+  // browser's back, with a zero-length animation that sets caret-color: auto
+  // on that line. Unlike CodeMirror's, its text and selection are the
   // browser's own, so the caret is ours to draw like any contenteditable's, in
-  // the text's color. If claude.ai renames these attributes, nothing matches
-  // and its own caret carries on.
+  // the text's color, and HIDE_CSS hides both of theirs. If claude.ai renames
+  // these attributes, nothing matches and its own caret carries on.
   function isClaudeComposer(el) {
     const root = el.parentElement;
     return el.hasAttribute('data-text-editor') && !!root && root.hasAttribute('data-text-editor-root')
