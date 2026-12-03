@@ -90,7 +90,7 @@
     { opacity: 0, offset: 0.9 }, { opacity: 1 },
   ];
 
-  let host, clipEl, caretEl, mirrorEl, mirrorText, hideStyle, hideSheet, blinkAnim;
+  let host, clipEl, caretEl, mirrorEl, mirrorText, barEl, hideStyle, hideSheet, blinkAnim;
   let hostAt = null; // the host's rect on the last frame, see pinHost()
   let pinned = false;
   let active = null;
@@ -99,6 +99,8 @@
   let lastClip = '';
   let lastCaret = '';
   let lastMirrorCss = '';
+  let nativeBar = { key: '', w: 0 }; // the browser's own scrollbar thickness, see scrollbarWidth()
+  const bars = new WeakMap(); // field -> its scrollbar's thickness, as last worked out
   let keepNative = false;
   let paused = false; // test hook only
   let rainbowBase = null;
@@ -128,7 +130,8 @@
       mirrorEl = document.createElement('div');
       mirrorText = document.createTextNode('');
       mirrorEl.append(mirrorText);
-      shadow.append(clipEl, mirrorEl);
+      barEl = document.createElement('div');
+      shadow.append(clipEl, mirrorEl, barEl);
       blinkAnim = caretEl.animate(BLINK, { duration: 1100, iterations: Infinity, easing: 'ease-in-out' });
       applyBlink();
 
@@ -427,15 +430,22 @@
     };
   }
 
+  // CSS transforms on any ancestor scale the field; the ratio of its on-screen
+  // size to its layout size recovers that scale. The layout size only comes in
+  // whole pixels, so half a pixel between the two is rounding and not a
+  // scale: a field 590.4px wide isn't one of 590px scaled up, which put the
+  // caret up to half a pixel out towards the field's far edge.
+  function scaleOf(shown, laidOut) {
+    return laidOut && Math.abs(shown - laidOut) > 0.5 ? shown / laidOut : 1;
+  }
+
   function readBox(el, cs) {
     const r = el.getBoundingClientRect();
     return {
       left: r.left,
       top: r.top,
-      // CSS transforms on any ancestor scale the field; the ratio of its
-      // on-screen size to its layout size recovers that scale.
-      sx: el.offsetWidth ? r.width / el.offsetWidth : 1,
-      sy: el.offsetHeight ? r.height / el.offsetHeight : 1,
+      sx: scaleOf(r.width, el.offsetWidth),
+      sy: scaleOf(r.height, el.offsetHeight),
       ...paddingBox(el, cs),
       sl: el.scrollLeft,
       st: el.scrollTop,
@@ -492,8 +502,8 @@
     }
     for (const a of st.clippers) {
       const ar = a.getBoundingClientRect();
-      const sx = a.offsetWidth ? ar.width / a.offsetWidth : 1;
-      const sy = a.offsetHeight ? ar.height / a.offsetHeight : 1;
+      const sx = scaleOf(ar.width, a.offsetWidth);
+      const sy = scaleOf(ar.height, a.offsetHeight);
       const x = ar.left + a.clientLeft * sx;
       const y = ar.top + a.clientTop * sy;
       cut(x, y, x + a.clientWidth * sx, y + a.clientHeight * sy);
@@ -531,7 +541,7 @@
     if (k == null) return null;
     if (k !== el.selectionEnd) return SELECTED;
     const value = fieldText(el, st.cs);
-    const cw = box.cw;
+    const tw = textWidth(el, st.cs, box);
     const ch = box.ch;
     if (st.n % 30 === 0) {
       const sig = styleSig(st.cs);
@@ -540,12 +550,12 @@
         st.cache = null;
       }
     }
-    if (!st.cache || value !== st.value || k !== st.k || cw !== st.cw || ch !== st.ch) {
+    if (!st.cache || value !== st.value || k !== st.k || tw !== st.tw || ch !== st.ch) {
       st.value = value;
       st.k = k;
-      st.cw = cw;
+      st.tw = tw;
       st.ch = ch;
-      st.cache = layoutField(st.el, st.cs, value, k, box);
+      st.cache = layoutField(st.el, st.cs, value, k, box, tw);
     }
     const t = st.cache;
     if (!t || !t.up || !st.hint) return t;
@@ -588,13 +598,72 @@
     return ws === 'break-spaces' || cs.getPropertyValue('white-space-collapse') === 'break-spaces' ? 'break-spaces' : 'pre-wrap';
   }
 
-  // Lays the field's text out in the mirror and returns the caret at offset k
-  // as {x, y, h} relative to the field's padding box, ignoring scroll. At a
-  // soft wrap, `up` is the same caret drawn at the end of the upper line.
-  function layoutField(el, cs, value, k, box) {
-    const isInput = el.localName === 'input';
+  // The width the field's text wraps at, to a fraction of a pixel.
+  //
+  // clientWidth only comes in whole pixels, and a field is often a fraction
+  // off that: on a display scaled to 125% or 150% (most Windows laptops), at
+  // any browser zoom but 100%, in a column sized in percent. Google Forms'
+  // paragraph field is 590.4px wide at 125%. A mirror 0.4px narrower wraps a
+  // line one word sooner now and then, and from that line to the end of the
+  // text the caret sat a word or a whole line away from where Chrome's is.
+  //
+  // The computed width has the fraction. It's the content box with any
+  // scrollbar already off it, or with box-sizing: border-box the border box,
+  // and then borders, padding and scrollbar come off here. Chrome lays out in
+  // 64ths of a device pixel and cuts every length down to one, so each part
+  // is put on that grid the way Chrome does it. If the answer isn't within a
+  // pixel of clientWidth's, something here doesn't hold on this field, and it
+  // gets the whole pixels it always did.
+  function textWidth(el, cs, box) {
     const padL = num(cs.paddingLeft);
     const padR = num(cs.paddingRight);
+    const rough = Math.max(0, box.cw - padL - padR);
+    const step = 1 / (64 * (devicePixelRatio || 1));
+    const cut = (v) => Math.floor(v / step + 0.02) * step;
+    let w = Math.round(num(cs.width) / step) * step;
+    if (cs.boxSizing === 'border-box') {
+      const edges = num(cs.borderLeftWidth) + num(cs.borderRightWidth);
+      w -= edges + cut(padL) + cut(padR) + (el.localName === 'input' ? 0 : scrollbarWidth(el, cs, edges));
+    }
+    // A quarter step over, so the mirror's width is cut down to this step and
+    // not the one below it.
+    return Math.abs(w - rough) < 1 ? Math.max(0, w + step / 4) : rough;
+  }
+
+  // How thick the field's vertical scrollbar is, to a fraction of a pixel:
+  // 17px is 16.8px on a display scaled to 125%. offsetWidth - clientWidth has
+  // it to within a pixel, which is enough to tell which exact answer is the
+  // right one: the width the page gave ::-webkit-scrollbar, or the browser's
+  // own scrollbar, measured on a box of ours that always scrolls. NaN when
+  // it's neither.
+  function scrollbarWidth(el, cs, edges) {
+    const gap = el.offsetWidth - el.clientWidth - edges;
+    if (gap < 2) return 0; // no scrollbar, or one that floats over the text
+    const dpr = devicePixelRatio || 1;
+    const kind = cs.getPropertyValue('scrollbar-width') || 'auto';
+    const key = `${gap}|${kind}|${dpr}`;
+    const known = bars.get(el);
+    if (known && known.key === key) return known.w;
+    // A styled scrollbar is cut down to whole device pixels.
+    const styled = Math.floor(num(getComputedStyle(el, '::-webkit-scrollbar').width) * dpr + 0.02) / dpr;
+    if (nativeBar.key !== kind + dpr) {
+      barEl.style.cssText = 'all:initial;display:block;position:absolute;left:0;top:0;visibility:hidden;'
+        + `pointer-events:none;box-sizing:content-box;width:100px;height:10px;overflow-y:scroll;scrollbar-width:${kind};`;
+      nativeBar = { key: kind + dpr, w: 100 - num(getComputedStyle(barEl).width) };
+    }
+    // scrollbar-width set on the field switches its ::-webkit-scrollbar styling off.
+    const w = (kind === 'auto' ? [styled, nativeBar.w] : [nativeBar.w]).find((v) => Math.abs(v - gap) < 1) ?? NaN;
+    bars.set(el, { key, w });
+    return w;
+  }
+
+  // Lays the field's text out in the mirror, `width` wide, and returns the
+  // caret at offset k as {x, y, h} relative to the field's padding box,
+  // ignoring scroll. At a soft wrap, `up` is the same caret drawn at the end
+  // of the upper line.
+  function layoutField(el, cs, value, k, box, width) {
+    const isInput = el.localName === 'input';
+    const padL = num(cs.paddingLeft);
     const padT = num(cs.paddingTop);
     const padB = num(cs.paddingBottom);
     let css = 'all:initial;display:block;position:absolute;left:0;top:0;visibility:hidden;'
@@ -604,7 +673,7 @@
       if (v) css += `${p}:${v};`;
     }
     css += `white-space:${isInput ? 'pre' : textareaWhiteSpace(cs)};`;
-    css += `width:${Math.max(0, box.cw - padL - padR)}px;`;
+    css += `width:${width}px;`;
     if (css !== lastMirrorCss) {
       lastMirrorCss = css;
       mirrorEl.style.cssText = css;
@@ -1272,7 +1341,7 @@
         const cs = getComputedStyle(el);
         const box = readBox(el, cs);
         const t = kindOf(el) === 'field'
-          ? layoutField(el, cs, fieldText(el, cs), el.selectionStart, box)
+          ? layoutField(el, cs, fieldText(el, cs), el.selectionStart, box, textWidth(el, cs, box))
           : editableTarget({ el }, box);
         if (!t || t === SELECTED) return null;
         const toViewport = (c) => ({
@@ -1282,9 +1351,12 @@
         });
         return { ...toViewport(t), up: t.up && toViewport(t.up) };
       },
+      // Returns what the changed settings were, to put back with another set().
       set(s) {
+        const was = Object.fromEntries(Object.keys(s).map((key) => [key, settings[key]]));
         Object.assign(settings, s);
         applySettings();
+        return was;
       },
       // Runs one caret jump of `to` px through step() at a fixed frame rate,
       // without the DOM. Returns x after each frame.
