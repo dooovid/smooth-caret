@@ -15,6 +15,8 @@ rm -f "$ZIP"
 # test-only. -X leaves out macOS extended attributes.
 (cd extension && zip -X -q -r "../$ZIP" . -x '.*' '*/.*' '*test*' '*.map')
 
-unzip -Z1 "$ZIP" | grep -qx 'manifest.json' || { echo "manifest.json isn't at the zip's root" >&2; exit 1; }
+# Not grep -q: it stops reading at the first match, unzip dies writing the rest
+# of the listing, and pipefail reported a fine zip as broken.
+unzip -Z1 "$ZIP" | grep -x 'manifest.json' >/dev/null || { echo "manifest.json isn't at the zip's root" >&2; exit 1; }
 unzip -l "$ZIP"
 echo "Built $ZIP"
