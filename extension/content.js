@@ -84,7 +84,11 @@
     .caret { position: absolute; left: 0; top: 0; width: 2px; height: 0;
              border-radius: 1px; will-change: transform; }
   `;
-  const HIDE_CSS = ':focus{caret-color:transparent!important;anchor-name:--smooth-caret}';
+  // The second rule hides claude.ai's own caret while ours is drawn (see
+  // isClaudeComposer). Opacity rather than display, so it keeps the box their
+  // script measures and scrolls into view.
+  const HIDE_CSS = ':focus{caret-color:transparent!important;anchor-name:--smooth-caret}'
+    + '[data-text-editor-root]:focus-within>[data-text-editor-layer]>[data-caret]{opacity:0!important}';
   const BLINK = [
     { opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.6 },
     { opacity: 0, offset: 0.9 }, { opacity: 1 },
@@ -273,6 +277,18 @@
     return el.isContentEditable ? 'editable' : null;
   }
 
+  // claude.ai's message box hides the browser's caret (caret-color:
+  // transparent) and draws its own: a [data-caret] in a layer next to the text,
+  // moved by its script. Unlike CodeMirror's, its text and selection are the
+  // browser's own, so the caret is ours to draw like any contenteditable's, in
+  // the text's color. If claude.ai renames these attributes, nothing matches
+  // and its own caret carries on.
+  function isClaudeComposer(el) {
+    const root = el.parentElement;
+    return el.hasAttribute('data-text-editor') && !!root && root.hasAttribute('data-text-editor-root')
+      && !!root.querySelector(':scope>[data-text-editor-layer]>[data-caret]');
+  }
+
   function caretColorOf(cs) {
     const c = cs.caretColor;
     return !c || c === 'auto' || c === 'currentcolor' ? cs.color : c;
@@ -328,11 +344,12 @@
 
     // Read the page's own caret color with our hiding rule off. A transparent
     // caret means the page hides it on purpose and draws its own (CodeMirror,
-    // Monaco, Ace, Google Docs), so we stay out of the way. So do tiny or
-    // invisible proxy fields that editors use to capture keystrokes.
+    // Monaco, Ace, Google Docs), so we stay out of the way, except in
+    // claude.ai's message box. So do tiny or invisible proxy fields that
+    // editors use to capture keystrokes.
     setHide(false);
     const cs = getComputedStyle(el);
-    const color = caretColorOf(cs);
+    const color = kind === 'editable' && isClaudeComposer(el) ? cs.color : caretColorOf(cs);
     const rect = el.getBoundingClientRect();
     if (alphaOf(color) === 0 || rect.width < 4 || rect.height < 4 || num(cs.opacity) < 0.05) return false;
 
@@ -1390,6 +1407,10 @@
       // The drawn caret's rect in viewport coordinates.
       caretRect() {
         return caretEl && caretEl.getBoundingClientRect();
+      },
+      // The drawn caret's color.
+      caretColor() {
+        return caretEl && getComputedStyle(caretEl).backgroundColor;
       },
       keepNative(on) {
         keepNative = on;

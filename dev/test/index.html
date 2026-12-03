@@ -98,6 +98,12 @@
   #ce h2 { margin: 0 0 6px; font-size: 22px; }
   #ce p { margin: 0 0 6px; }
   #ce-center { text-align: center; padding: 10px; border: 1px solid #ccd; outline: none; }
+  /* claude.ai's message box: the browser's caret hidden, its own drawn in a layer. */
+  [data-text-editor-root] { position: relative; }
+  [data-text-editor] { caret-color: transparent; padding: 8px 10px; border: 1px solid #ccd; border-radius: 10px;
+                       outline: none; font: 16px/1.5 system-ui, sans-serif; color: #3a2a1a; white-space: break-spaces; }
+  [data-text-editor] p { margin: 0; }
+  [data-text-editor-layer] { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 
   dialog input { width: 280px; padding: 10px; font-size: 16px; }
   .showing-native input, .showing-native textarea, .showing-native [contenteditable] { caret-color: red; }
@@ -192,6 +198,9 @@ And here.</textarea></div></div>
   <div class="case"><b>contenteditable, centered, starts empty</b>
     <div id="ce-center" contenteditable="true"><br></div></div>
 
+  <div class="case"><b>claude.ai's message box: hides the browser's caret, draws its own</b>
+    <div data-text-editor-root><div id="claude" contenteditable="true" data-text-editor="contenteditable"><p>Its own caret is a [data-caret] its script moves.</p><p>A second line.</p></div><div data-text-editor-layer><div data-caret></div></div></div></div>
+
   <div class="case"><b>Input inside a closed shadow root</b><x-field id="shadow-host"></x-field></div>
 </div>
 
@@ -208,6 +217,25 @@ And here.</textarea></div></div>
       this.input = root.querySelector('input');
       this.root = root;
     }
+  });
+
+  // claude.ai's own caret, as it draws it: a bar in the [data-caret]'s shadow
+  // root, moved with an inline transform to wherever the selection is.
+  const claudeCaret = document.querySelector('[data-caret]');
+  const claudeBar = document.createElement('div');
+  claudeBar.setAttribute('part', 'bar');
+  claudeBar.style.cssText = 'position:absolute;width:2px;background:currentcolor;transform-origin:0 0';
+  claudeCaret.attachShadow({ mode: 'open' }).append(claudeBar);
+  document.addEventListener('selectionchange', () => {
+    const ed = document.getElementById('claude');
+    const sel = getSelection();
+    const r = document.activeElement === ed && sel.rangeCount && sel.getRangeAt(0).getClientRects()[0];
+    claudeBar.style.display = r ? '' : 'none';
+    if (!r) return;
+    const o = ed.parentElement.getBoundingClientRect();
+    claudeBar.style.transform = `translate(${r.left - o.left}px,${r.top - o.top}px)`;
+    claudeBar.style.height = r.height + 'px';
+    claudeBar.style.color = getComputedStyle(ed).color;
   });
 
   document.getElementById('native').onchange = (e) => {
@@ -316,6 +344,9 @@ And here.</textarea></div></div>
     const ce = document.getElementById('ce');
     ce.scrollIntoView({ block: 'center' });
     out.push(checkEditable(ce));
+    const claude = document.getElementById('claude');
+    claude.scrollIntoView({ block: 'center' });
+    out.push(checkEditable(claude));
     return out;
   };
 
@@ -579,6 +610,38 @@ And here.</textarea></div></div>
     const ok = Math.abs(after.left - before.left) < 0.5 && Math.abs(after.top - before.top) < 0.5;
     const name = 'the caret fades out where it was after focus leaves';
     return ok ? { passed: 1, failed: [] } : { passed: 0, failed: [{ name, before, after }] };
+  };
+
+  // claude.ai's message box hides the browser's caret and draws its own. The
+  // extension used to take that for an editor like CodeMirror and stay out, so
+  // there was no smooth caret on claude.ai at all.
+  window.runClaudeChecks = () => {
+    const results = [];
+    const check = (name, ok, detail) => results.push(ok ? { name, ok } : { name, ok, detail });
+    const el = document.getElementById('claude');
+    const away = document.getElementById('plain');
+    const theirs = () => getComputedStyle(claudeCaret).opacity;
+    el.scrollIntoView({ block: 'center' });
+    el.focus();
+    getSelection().collapse(el.querySelector('p').firstChild, 3);
+    __smoothCaretDebug.tick();
+    check('takes over the caret in the message box', __smoothCaretDebug.active === el, __smoothCaretDebug.active);
+    check("hides claude.ai's own caret while it does", theirs() === '0', theirs());
+    const was = __smoothCaretDebug.set({ colorMode: 'auto' });
+    check('its caret is drawn in the text color, not the hidden caret-color', __smoothCaretDebug.caretColor() === getComputedStyle(el).color,
+      [__smoothCaretDebug.caretColor(), getComputedStyle(el).color]);
+    __smoothCaretDebug.set(was);
+    away.focus();
+    check("claude.ai's caret is back after blur", theirs() === '1', theirs());
+
+    // Any other editor that hides the caret to draw its own: hands off.
+    claudeCaret.removeAttribute('data-caret');
+    el.focus();
+    __smoothCaretDebug.tick();
+    check('still stays out of other editors that hide their caret', __smoothCaretDebug.active !== el, __smoothCaretDebug.active);
+    away.focus();
+    claudeCaret.setAttribute('data-caret', '');
+    return { passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok) };
   };
 </script>
 </body>
