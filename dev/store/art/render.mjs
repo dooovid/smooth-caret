@@ -67,7 +67,22 @@ try {
     const done = loaded();
     await send('Page.navigate', { url: new URL(file, `file://${here}`).href });
     await done;
-    // Let the popup's opening transitions and the slider fills settle.
+    // In this new profile the first popup warms up the GPU before it's done
+    // opening (warmUp in extension/ui.js), for as long as that takes. Wait for
+    // its .opening class to go, so the warm-up isn't in the picture.
+    await send('Runtime.evaluate', {
+      awaitPromise: true,
+      expression: `new Promise((resolve) => {
+        const opening = () => [...document.querySelectorAll('iframe')]
+          .some((frame) => frame.contentDocument?.querySelector('.ui.opening'));
+        const giveUp = Date.now() + 15000;
+        (function check() {
+          if (opening() && Date.now() < giveUp) setTimeout(check, 50);
+          else resolve();
+        })();
+      })`,
+    });
+    // Then let the popup's opening transitions and the slider fills settle.
     await new Promise((r) => setTimeout(r, 1500));
     const { data } = await send('Page.captureScreenshot', {
       format: 'png', clip: { x: 0, y: 0, width, height, scale: 1 },
