@@ -25,6 +25,8 @@ function mountSmoothCaretUI(scope, env) {
     rainbow: false,
     rainbowSpeed: 3,
   };
+  // The browser version the UI last finished warming up on (see warmUp).
+  const WARM_KEY = 'smoothCaret.gpuWarm';
 
   const $ = (id) => scope.getElementById(id);
   const ui = scope.querySelector('.ui');
@@ -799,8 +801,84 @@ function mountSmoothCaretUI(scope, env) {
   env.load(DEFAULTS, (s) => {
     settings = { ...DEFAULTS, ...s };
     render();
-    requestAnimationFrame(() => requestAnimationFrame(() => ui.classList.remove('opening')));
+    // Redrawing the color picker (every frame of a drag) needs a GPU shader
+    // the first draw doesn't, so it's drawn once more while the UI opens, to
+    // get that shader built in the opening pause too (see .ui.opening in
+    // popup.css).
+    requestAnimationFrame(() => picker.draw());
+    browserVersion().then(warmUp);
   });
+
+  // The shaders Chrome builds stay cached until it updates. So the blur boxes,
+  // and holding the injected menu's entrance until the GPU has caught up, are
+  // only for the first time the UI opens on each browser version. After that
+  // it opens straight away.
+  function warmUp(version) {
+    const cached = env.remember.get(WARM_KEY) === version;
+    const boxes = cached ? null : blurWarmup();
+    if (cached) env.ready?.();
+    afterGpuCatchesUp(() => {
+      boxes?.remove();
+      ui.classList.remove('opening');
+      env.remember.set(WARM_KEY, version);
+      if (!cached) env.ready?.();
+    });
+  }
+
+  // The full version (navigator.userAgent only has Chrome's major version),
+  // and Electron's too in an Electron app.
+  async function browserVersion() {
+    try {
+      const { fullVersionList } = await navigator.userAgentData.getHighEntropyValues(['fullVersionList']);
+      return `${navigator.userAgent} ${fullVersionList.map((b) => `${b.brand}/${b.version}`).join(' ')}`;
+    } catch {
+      return navigator.userAgent;
+    }
+  }
+
+  // Boxes blurred at each size the tab switch's blur passes through, there
+  // only while the UI opens (see .gpu_warmup in popup.css).
+  function blurWarmup() {
+    const warmup = document.createElement('div');
+    warmup.className = 'gpu_warmup';
+    warmup.setAttribute('aria-hidden', 'true');
+    for (const px of [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]) {
+      for (const solid of [true, false]) {
+        const box = document.createElement('i');
+        box.style.filter = `blur(${px}px)`;
+        if (solid) box.className = 'solid';
+        else box.textContent = 'Glide';
+        warmup.append(box);
+      }
+    }
+    ui.prepend(warmup);
+    return warmup;
+  }
+
+  // Calls back once the GPU has drawn what's on screen, shader building and
+  // all. requestAnimationFrame runs a few frames ahead of the GPU, so a stall
+  // shows up only after a while, as one or more long frames. This waits for
+  // 120ms of normal frames after the last long one, and at least 150ms in all.
+  // With every shader already built, that's the whole wait.
+  function afterGpuCatchesUp(callback) {
+    const start = performance.now();
+    let last = start;
+    let calmSince = start;
+    let calmFrames = 0;
+    const tick = (now) => {
+      if (now - last > 100) {
+        calmSince = now;
+        calmFrames = 0;
+      } else {
+        calmFrames++;
+      }
+      last = now;
+      const settled = calmFrames >= 6 && now - calmSince >= 120 && now - start >= 150;
+      if (settled || now - start > 5000) callback();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 
   return {
     setSite(hostname) {

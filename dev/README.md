@@ -16,6 +16,23 @@ node dev/inject/build.mjs
 
 The build turns the popup's markup into a JSON tree that's put together element by element, and loads the styles as constructed stylesheets. So it works on pages whose security policy blocks inline styles and enforces Trusted Types. `dev/test/inject.html` is such a page.
 
+## Keeping the settings UI quick the first time
+
+Chrome compiles a GPU shader for each kind of thing it draws, the first time it draws it, and keeps it. Until then the frame waits. That's why a UI can stutter right after it's installed or injected, or after a Chrome or Electron update, and then run smoothly. In 1.0.6 the injected menu needed 75 of them. With nothing cached it froze as it opened (0.8s on a Mac's GPU, 1.5s on Chrome's software renderer), then again on the first tab switch and the first dropdown, and the opening animation never showed. There is no way for a page or an extension to build shaders ahead of time, so now they're all built in one go, before anything moves, the first time the UI opens on each browser version:
+
+- While the `opening` class is on, ui.js draws everything the UI will need later at 1% opacity, too faint to see: the hidden tab, the color picker a second time (a redraw needs a shader the first draw doesn't), and boxes blurred at each size the tab switch's blur passes through. It has to really be painted: Chrome skips painting anything at opacity 0 or `visibility: hidden`, which then warms nothing.
+- `afterGpuCatchesUp` in ui.js then waits until the GPU has drawn all that. `requestAnimationFrame` runs a few frames ahead of the GPU, so a shader stall shows up a little later as long frames. It waits for 120ms of normal frames after the last long one, and 150ms at least.
+- Only then does the injected window animate in (`ready` in dev/inject/menu.js). Until then it's drawn in its starting pose at 1% opacity, so its own shaders are built too. Otherwise the pause would land in the middle of the animation and swallow it.
+
+With nothing cached, the wait before the menu shows grew (3.3s on the software renderer, which also has to blur on the CPU). In exchange, the animation plays in full and every first click after it is smooth. Built shaders stay cached until the browser updates, so ui.js remembers the version it last finished warming up on (`smoothCaret.gpuWarm` in localStorage, the full version from `navigator.userAgentData`). On that version it skips the blur boxes and doesn't hold the entrance: the menu opens on the next frame, like 1.0.6 did. To keep it that way:
+
+- Anything new that only shows up later (another tab, a popover) needs warming the same way. Run dev/inject's build, open the menu in a fresh Chrome profile and check its first use builds no shaders: trace `disabled-by-default-skia.shaders` and look for `createGraphicsPipeline`.
+- An animated `filter: blur()` needs shaders for each blur size, in three variants that depend on whether what's blurred is solid or see-through. `blurWarmup` in ui.js covers 0.1px to 3px, both kinds. A bigger blur needs bigger sizes in its list.
+- Keep stroked SVG paths (`<path>` with a stroke) out of the popup's own layer. One is enough for Chrome to draw the whole layer with 4x multisampling, which needs a second copy of most shaders and costs more on every repaint. Straight segments are fine as `<line>`s. The eyedropper's curves get a layer of their own (`will-change: transform`).
+- Don't round the corners of a box whose border is missing on one side, clip to rounded corners that aren't all the same, or scale a rounded box inside a clip. Chrome paints those through polygon clips, which also switches on multisampling. The easing dropdown draws its box with a `::before` inside a plain rectangular clip, and its highlight swells with side shadows rather than `scale`, for this reason.
+
+The caret itself costs nothing here: a page compiles the same shaders with or without the extension.
+
 ## How it finds the caret
 
 The old [smoothcaret](https://github.com/dooovid/smoothcaret) library measured text with `canvas.measureText` relative to a wrapper it inserted. That breaks with real-world padding and nesting, and it can't do line wrapping. This version asks the browser for absolute positions instead:

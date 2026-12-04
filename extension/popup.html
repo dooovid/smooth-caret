@@ -70,7 +70,10 @@
         <p class="label" id="easing_label">Easing</p>
         <button class="drop_down_main" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="easing_label easing_value">
           <span class="active_choice" id="easing_value"></span>
-          <svg class="drop_down_chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <!-- Two lines rather than one bent path: a stroked path has Chrome
+               draw the whole popup with multisampling, which needs extra GPU
+               shaders compiled on first use. Round caps meet like a round join. -->
+          <svg class="drop_down_chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="9" y1="18" x2="15" y2="12"/><line x1="15" y1="12" x2="9" y2="6"/></svg>
         </button>
         <div class="drop_down_menu" role="listbox" aria-labelledby="easing_label">
           <div role="option" data-option="ease-out">Ease Out</div>
