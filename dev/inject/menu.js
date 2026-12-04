@@ -89,8 +89,10 @@ document.addEventListener('focusin', (e) => {
 
 // The first time, the window is drawn see-through (.warming) until the GPU has
 // built everything it needs, and only then animates in. Otherwise that pause
-// would land in the middle of the animation and swallow it.
+// would land in the middle of the animation and swallow it. Inert meanwhile:
+// it's still drawn, but Tab and screen readers skip what can't be seen yet.
 win.classList.add('warming');
+win.inert = true;
 mountSmoothCaretUI(menuShadow, {
   load: chromeShim.storage.local.get,
   preview: previewSettings,
@@ -128,6 +130,7 @@ function moveTo(x, y) {
 function toggle(force = !open) {
   open = force;
   win.classList.remove('warming');
+  win.inert = false;
   if (open) {
     // Back on top of anything shown since, dialogs and the caret included.
     try {

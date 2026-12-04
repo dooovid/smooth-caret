@@ -10,6 +10,10 @@
 //   refocusTarget()     the field to hand focus back to after a control is
 //                       clicked, so its caret stays up; or null
 //   remember            { get(key), set(key, value) } for small UI state
+//   ready()             optional; called once, when the UI is fit to show.
+//                       The first time on a browser version that's after the
+//                       GPU warm-up (see warmUp). After that it's as soon as
+//                       the settings are in, with .opening still on.
 // Returns { setSite(hostname | '' | null), flush() }.
 // eslint-disable-next-line no-unused-vars
 function mountSmoothCaretUI(scope, env) {
@@ -812,7 +816,8 @@ function mountSmoothCaretUI(scope, env) {
   // The shaders Chrome builds stay cached until it updates. So the blur boxes,
   // and holding the injected menu's entrance until the GPU has caught up, are
   // only for the first time the UI opens on each browser version. After that
-  // it opens straight away.
+  // it opens straight away. The pasted build remembers this in the page's
+  // localStorage, so there it's the first time on each site.
   function warmUp(version) {
     const cached = env.remember.get(WARM_KEY) === version;
     const boxes = cached ? null : blurWarmup();
@@ -861,11 +866,27 @@ function mountSmoothCaretUI(scope, env) {
   // 120ms of normal frames after the last long one, and at least 150ms in all.
   // With every shader already built, that's the whole wait.
   function afterGpuCatchesUp(callback) {
-    const start = performance.now();
+    let start = performance.now();
     let last = start;
     let calmSince = start;
     let calmFrames = 0;
+    // Nothing is drawn while the page is hidden (a background tab, a window
+    // that's covered or not shown yet) and frames stop. That time doesn't
+    // count: the wait starts over on the first frame back. Otherwise the 5s
+    // limit below would pass with no shader built.
+    let wasHidden = document.hidden;
+    const noteHidden = () => {
+      if (document.hidden) wasHidden = true;
+    };
+    document.addEventListener('visibilitychange', noteHidden);
     const tick = (now) => {
+      if (wasHidden || document.hidden) {
+        wasHidden = document.hidden;
+        start = last = calmSince = now;
+        calmFrames = 0;
+        requestAnimationFrame(tick);
+        return;
+      }
       if (now - last > 100) {
         calmSince = now;
         calmFrames = 0;
@@ -874,8 +895,12 @@ function mountSmoothCaretUI(scope, env) {
       }
       last = now;
       const settled = calmFrames >= 6 && now - calmSince >= 120 && now - start >= 150;
-      if (settled || now - start > 5000) callback();
-      else requestAnimationFrame(tick);
+      if (settled || now - start > 5000) {
+        document.removeEventListener('visibilitychange', noteHidden);
+        callback();
+      } else {
+        requestAnimationFrame(tick);
+      }
     };
     requestAnimationFrame(tick);
   }
