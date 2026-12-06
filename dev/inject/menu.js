@@ -87,12 +87,21 @@ document.addEventListener('focusin', (e) => {
   if (typable) lastField = el;
 }, true);
 
+// The first time, the window is drawn see-through (.warming) until the GPU has
+// built everything it needs, and only then animates in. Otherwise that pause
+// would land in the middle of the animation and swallow it. Inert meanwhile:
+// it's still drawn, but Tab and screen readers skip what can't be seen yet.
+win.classList.add('warming');
+win.inert = true;
 mountSmoothCaretUI(menuShadow, {
   load: chromeShim.storage.local.get,
   preview: previewSettings,
   persist: persistSettings,
   refocusTarget: () => lastField,
   remember: { get: remembered, set: remember },
+  ready: () => {
+    if (win.classList.contains('warming')) toggle(true);
+  },
 });
 
 // ---------- open, close, drag ----------
@@ -120,6 +129,8 @@ function moveTo(x, y) {
 
 function toggle(force = !open) {
   open = force;
+  win.classList.remove('warming');
+  win.inert = false;
   if (open) {
     // Back on top of anything shown since, dialogs and the caret included.
     try {
@@ -187,5 +198,6 @@ addEventListener('blur', () => {
 });
 
 window.__smoothCaretMenu = { toggle };
-toggle(true);
+// Warms up where it will open; ready() above opens it.
+moveTo(...savedPos());
 console.info('%cSmooth Caret%c injected. Tap Right Shift to show or hide the menu.', 'font-weight:bold;color:#c695ff', '');

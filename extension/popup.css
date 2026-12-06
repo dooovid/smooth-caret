@@ -113,7 +113,8 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
    and switching tabs never resizes the popup. The hidden one stays laid out
    (the color canvases need their size) but invisible.
    Switching is a hand-off, never an overlap: the old panel slips out fast,
-   then the new one eases in from the side the pill is heading. */
+   then the new one eases in from the side the pill is heading, coming into
+   focus as it does. */
 /* The panel area spans the popup's full 300px and clips sideways, so neither
    the waiting panel, parked 12px to one side, nor the slide between tabs can
    push the content wider. Chrome sizes the popup to its content, so any
@@ -138,6 +139,22 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
 }
 .ui[data-tab="motion"] #panel_color { translate: 12px 0; }
 .ui[data-tab="color"] #panel_motion { translate: -12px 0; }
+/* Chrome stalls to build a GPU shader the first time it draws each kind of
+   thing, so while the UI opens it draws everything it will need later, at an
+   opacity too low to see: the hidden panel, and boxes blurred at each size the
+   switch's blur passes through (ui.js adds them), since every blur size needs
+   shaders of its own. A box the panel's size, solid or see-through with some
+   text, like the panels, so they're blurred with the same shaders. All of it
+   is built in the one pause as the UI opens, and ui.js keeps .opening on until
+   the GPU has caught up. Opacity 0 or visibility: hidden wouldn't do: Chrome
+   skips painting those. */
+.ui.opening[data-tab="motion"] #panel_color, .ui.opening[data-tab="color"] #panel_motion {
+  opacity: .01;
+  visibility: visible;
+}
+.gpu_warmup { position: absolute; top: 0; left: 0; opacity: .01; pointer-events: none; }
+.gpu_warmup i { position: absolute; top: 0; left: 0; width: 272px; height: 200px; color: #fff; will-change: filter; }
+.gpu_warmup i.solid { background: #fff; }
 /* Motion has fewer rows; spread them over the shared height. */
 #panel_motion { justify-content: space-between; }
 
@@ -271,6 +288,13 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
 .drop_down[data-open="true"] .drop_down_main { border-radius: 6px 6px 0 0; }
 .drop_down[data-open="true"] .drop_down_chevron { rotate: 90deg; }
 
+/* The menu clips its options as it grows, and the box you see is its
+   ::before. A border missing on one side, with rounded corners, is painted
+   side by side through polygon clips, and so is a rounded clip with uneven
+   corners. Either one has Chrome draw the whole menu with 4x multisampling,
+   which needs its own GPU shaders, compiled the first time the menu opens.
+   So the clip is a plain rectangle and the box has the same border all round,
+   its top edge cut off by the clip. The padding stands in for the border. */
 .drop_down_menu {
   position: absolute;
   top: 100%;
@@ -280,20 +304,26 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
   gap: 2px;
   width: 140px;
   height: 0;
-  padding: 0 4px;
+  padding: 0 5px;
   overflow: hidden;
+  isolation: isolate;
   opacity: 0;
   visibility: hidden;
-  border: 1px solid var(--edge);
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
-  background: var(--field);
   box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 4px 6px -4px rgb(0 0 0 / .4);
   transition: height .3s var(--ease), padding .3s var(--ease), opacity .3s, visibility 0s .3s;
 }
+.drop_down_menu::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0;
+  z-index: -1;
+  border: 1px solid var(--edge);
+  border-radius: 0 0 6px 6px;
+  background: var(--field);
+}
 .drop_down[data-open="true"] .drop_down_menu {
   height: auto;
-  padding: 4px;
+  padding: 4px 5px 5px;
   opacity: 1;
   visibility: visible;
   transition: height .3s var(--ease), padding .3s var(--ease), opacity .3s, visibility 0s;
@@ -305,7 +335,10 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
   cursor: pointer;
   transition: .3s;
 }
-.drop_down_menu > div:hover, .drop_down_menu > div.active { background-color: #333; scale: 1.02; }
+/* The highlight swells a little sideways. Shadows rather than scale: a scaled
+   rounded box inside the menu's clip has Chrome multisample the menu, with
+   its own GPU shaders built on the first open. */
+.drop_down_menu > div:hover, .drop_down_menu > div.active { background-color: #333; box-shadow: -1.3px 0 #333, 1.3px 0 #333; }
 .drop_down_menu > div[aria-selected="true"] { color: var(--accent); }
 
 /* ---------- color ---------- */
@@ -345,6 +378,11 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
 .icon_button:hover { color: var(--text); }
 .icon_button:active { scale: .92; }
 .icon_button.picking { color: var(--accent); }
+/* The eyedropper is drawn with stroked curves, which have Chrome draw
+   whatever shares its layer with 4x multisampling: the whole Color panel,
+   every frame of a color drag, with extra GPU shaders compiled on first use.
+   A layer of its own keeps that to the icon. */
+.icon_button svg { will-change: transform; }
 
 /* Canvases run 10px past each side so a handle can sit on the edge; the
    visible field lines up with everything else. */
