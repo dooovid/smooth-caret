@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Smooth Caret – Smooth Typing Cursor for Any Site",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Smooth typing on any website: your text cursor glides as you type, like in Microsoft Word. Set its speed, easing and color.",
   "homepage_url": "https://github.com/dooovid/smooth-caret",
   "permissions": ["storage", "activeTab"],
@@ -34,7 +34,7 @@
       "matches": ["<all_urls>"],
       "js": ["page.js"],
       "world": "MAIN",
-      "run_at": "document_idle",
+      "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true,
       "match_origin_as_fallback": true

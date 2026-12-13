@@ -451,7 +451,7 @@ And here.</textarea></div></div>
       return f;
     };
     el.scrollIntoView({ block: 'center' });
-    for (const value of ['someone@example.com', 'not-an-address', 'a@b.c,d@e.f', '']) {
+    for (const value of ['someone@example.com', 'not-an-address', 'not an address', 'a@b.c,d@e.f', 'a@b.c, d@e.f', '']) {
       __smoothCaretDebug.set({ enabled: false });
       const off = focused(value);
       __smoothCaretDebug.set({ enabled: true });
@@ -459,9 +459,9 @@ And here.</textarea></div></div>
       check(`${JSON.stringify(value)}: same look, validity, message, type and value`, JSON.stringify(off) === JSON.stringify(on), { off, on });
       check(`${JSON.stringify(value)}: caret readable`, typeof el.selectionStart === 'number', el.selectionStart);
     }
-    // Text a text field stores differently from an email field: spaces get
-    // trimmed, and punycode shows as Unicode. These stay with Chrome.
-    for (const value of ['not an address', 'a@b.c, d@e.f', 'me@xn--mnchen-3ya.de']) {
+    // Punycode shows as Unicode in an email field, which a text field wouldn't.
+    // These stay with Chrome.
+    for (const value of ['me@xn--mnchen-3ya.de']) {
       __smoothCaretDebug.set({ enabled: false });
       const off = focused(value);
       __smoothCaretDebug.set({ enabled: true });
@@ -490,39 +490,122 @@ And here.</textarea></div></div>
     const leftClean = () => plainEmail(el) && !el.hasAttribute('inputmode') && !el.validity.customError;
     check('type="email" again after blur, nothing left behind', leftClean(), el.outerHTML);
 
-    // A space, or a letter outside ASCII, is on its way in: the field goes
-    // back to Chrome first, so the value is trimmed and converted as usual.
+    // A typed space keeps the smooth caret active while reporting a trimmed
+    // value to the page, and moves the caret past the space.
     el.value = 'me@example.com';
     el.focus();
     el.setSelectionRange(14, 14);
+    const beforeSpace = __smoothCaretDebug.target(el);
     type(' ');
-    check('a typed space: the value stays trimmed and the native caret is back',
-      el.value === 'me@example.com' && plainEmail(el) && nativeCaret(el) && __smoothCaretDebug.active !== el,
-      [el.value, el.outerHTML]);
+    __smoothCaretDebug.tick();
+    const afterSpace = __smoothCaretDebug.target(el);
+    check('a typed space: smooth caret stays active and the value stays trimmed',
+      el.value === 'me@example.com' && swapped(el) && __smoothCaretDebug.active === el && el.checkValidity(),
+      [el.value, el.outerHTML, __smoothCaretDebug.active]);
+    check('a typed space: caret advances past the space',
+      beforeSpace && afterSpace && afterSpace.x > beforeSpace.x + 2,
+      { beforeSpace, afterSpace });
     type('x');
-    check('the space is still there in the text', el.value === 'me@example.com x', el.value);
+    check('the space is still there in the text and caret stays active',
+      el.value === 'me@example.com x' && swapped(el) && __smoothCaretDebug.active === el && !el.checkValidity(),
+      [el.value, el.checkValidity()]);
     away.focus();
+    // A letter outside ASCII is on its way in: the field goes back to Chrome
+    // first, so the Unicode domain is stored as punycode as usual.
     el.value = 'me@m';
     el.focus();
     el.setSelectionRange(4, 4);
     type('ünchen.de');
     check('a typed Unicode domain is stored as punycode and is valid',
-      el.value === 'me@xn--mnchen-3ya.de' && el.checkValidity(), [el.value, el.validationMessage]);
+      el.value === 'me@xn--mnchen-3ya.de' && el.checkValidity() && plainEmail(el), [el.value, el.validationMessage]);
     away.focus();
     el.value = 'someone@example.com';
     el.focus();
     el.setSelectionRange(19, 19);
     document.execCommand('insertText', false, ' '); // no beforeinput, as from an input method
-    check('text that arrives with no beforeinput is trimmed too',
-      el.value === 'someone@example.com' && plainEmail(el), [el.value, el.outerHTML]);
+    check('text that arrives with no beforeinput is trimmed too and stays smooth',
+      el.value === 'someone@example.com' && swapped(el) && __smoothCaretDebug.active === el, [el.value, el.outerHTML]);
     away.focus();
     el.value = 'someone@example.com';
     el.focus();
     el.value = ' padded@example.com '; // from script, so no event
-    __smoothCaretDebug.tick();
-    check('a value set from script with spaces around it is trimmed',
-      el.value === 'padded@example.com' && plainEmail(el), [el.value, el.outerHTML]);
+    check('a value set from script with spaces around it is trimmed immediately and stays smooth',
+      el.value === 'padded@example.com' && swapped(el) && __smoothCaretDebug.active === el, [el.value, el.outerHTML]);
     away.focus();
+
+    // Multiple emails, required with whitespace only, FormData, and React-like
+    // own value descriptor.
+    let f = spare('');
+    f.multiple = true;
+    f.value = 'a@b.c';
+    f.focus();
+    f.setSelectionRange(5, 5);
+    type(', d@e.f ');
+    check('multiple email with spaces trims around commas and stays valid and smooth',
+      f.value === 'a@b.c,d@e.f' && f.checkValidity() && swapped(f) && __smoothCaretDebug.active === f,
+      [f.value, f.validationMessage]);
+    away.focus();
+    f.remove();
+
+    f = spare('');
+    f.required = true;
+    f.value = '';
+    f.focus();
+    type('   ');
+    check('required email with only spaces reports empty value and invalid',
+      f.value === '' && !f.checkValidity() && swapped(f) && __smoothCaretDebug.active === f,
+      [f.value, f.validationMessage]);
+    away.focus();
+    f.remove();
+
+    const form = document.createElement('form');
+    f = spare('');
+    f.name = 'email';
+    f.value = 'me@example.com';
+    form.append(f);
+    el.after(form);
+    f.focus();
+    f.setSelectionRange(14, 14);
+    type(' ');
+    check('FormData trims trailing space while email field is focused',
+      new FormData(form).get('email') === 'me@example.com' && swapped(f),
+      new FormData(form).get('email'));
+    away.focus();
+    form.remove();
+
+    // React installs an own `value` descriptor on mounted inputs. Simulate one
+    // installed before focus (as when smooth-caret.js is pasted into a page).
+    f = spare('');
+    const rawDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const rawGet = globalThis[Symbol.for('smoothCaret.rawValue')];
+    Object.defineProperty(f, 'value', {
+      configurable: true,
+      get() { return rawGet.call(this); },
+      set(v) { rawDesc.set.call(this, v); },
+    });
+    f.value = 'asda';
+    f.focus();
+    f.setSelectionRange(4, 4);
+    type(' ');
+    check('own value descriptor (React) still reports trimmed value on space',
+      f.value === 'asda' && swapped(f) && __smoothCaretDebug.active === f,
+      [f.value, f.outerHTML]);
+    away.focus();
+    f.remove();
+
+    // A pattern attribute that rejects the raw trailing space even though the
+    // trimmed email matches: falls back cleanly to Chrome.
+    f = spare('');
+    f.pattern = '^[^ ]+$';
+    f.value = 'me@example.com';
+    f.focus();
+    f.setSelectionRange(14, 14);
+    type(' ');
+    check('pattern mismatch caused by trailing space falls back to Chrome',
+      f.value === 'me@example.com' && f.checkValidity() && plainEmail(f) && nativeCaret(f),
+      [f.value, f.validationMessage, f.outerHTML]);
+    away.focus();
+    f.remove();
 
     // The field already had focus when the extension started looking: a page
     // that focuses its email field as it loads.
@@ -535,7 +618,7 @@ And here.</textarea></div></div>
 
     // The page puts the attributes back, as libraries that morph the DOM do on
     // every update. The caret used to vanish.
-    let f = spare('');
+    f = spare('');
     f.focus();
     f.setAttribute('type', 'email');
     f.removeAttribute('data-smooth-caret-email');
