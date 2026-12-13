@@ -14,7 +14,7 @@
   }
 
   const UI_TREE = ["div",{"class":"ui opening","data-tab":"motion"},[["svg",{"class":"defs","aria-hidden":"true"},[["defs",{},[["filter",{"id":"knob_shadow","x":"-50%","y":"-50%","width":"200%","height":"200%","color-interpolation-filters":"sRGB"},[["feDropShadow",{"dx":"0","dy":"2.93","stdDeviation":"1.47","flood-color":"#000","flood-opacity":".25"},[]]]],["linearGradient",{"id":"knob_fill","x1":"0","y1":"0","x2":"0","y2":"1"},[["stop",{"stop-color":"#fff"},[]],["stop",{"offset":"1","stop-color":"#C9C9C9"},[]]]],["linearGradient",{"id":"rainbow_fill","gradientUnits":"userSpaceOnUse","x1":"0","y1":"0","x2":"35","y2":"0","spreadMethod":"repeat"},[["stop",{"offset":"0","stop-color":"#ff4d4d"},[]],["stop",{"offset":".17","stop-color":"#ffb84d"},[]],["stop",{"offset":".33","stop-color":"#e8ff4d"},[]],["stop",{"offset":".5","stop-color":"#4dff88"},[]],["stop",{"offset":".67","stop-color":"#4dd2ff"},[]],["stop",{"offset":".83","stop-color":"#a64dff"},[]],["stop",{"offset":"1","stop-color":"#ff4d4d"},[]]]]]]]],["header",{},[["svg",{"class":"logo","viewBox":"0 0 22 22","aria-hidden":"true"},[["rect",{"width":"22","height":"22","rx":"5","fill":"#fff"},[]],["g",{"transform":"translate(2.6 3) scale(.5)","fill":"#6F59F4"},[["rect",{"width":"5.477","height":"33.844","transform":"matrix(1 0 -.3256 .9455 12.582 0)","fill-opacity":".2"},[]],["rect",{"width":"5.477","height":"33.844","transform":"matrix(1 0 -.3256 .9455 18.059 0)","fill-opacity":".5"},[]],["rect",{"width":"5.477","height":"33.844","transform":"matrix(1 0 -.3256 .9455 23.537 0)","fill-opacity":".8"},[]],["rect",{"width":"5.477","height":"33.844","transform":"matrix(1 0 -.3256 .9455 29.014 0)"},[]]]]]],["h1",{},["Smooth Caret"]],["label",{"class":"switch_container","title":"Turn Smooth Caret on or off"},[["input",{"type":"checkbox","id":"enabled","aria-label":"Enabled"},[]],["svg",{"class":"switch","width":"35","height":"19","viewBox":"0 0 35 19","aria-hidden":"true"},[["rect",{"class":"switch_bg","width":"35","height":"19","rx":"9.5"},[]],["rect",{"class":"switch_knob","x":"2","y":"2","width":"15","height":"15","rx":"7.5","fill":"url(#knob_fill)","filter":"url(#knob_shadow)"},[]]]]]]]],["textarea",{"id":"try","rows":"2","spellcheck":"false","placeholder":"Type here to feel it…"},[]],["div",{"class":"tabs","role":"tablist"},[["div",{"class":"tab_pill"},[]],["button",{"class":"tab","role":"tab","data-tab":"motion","aria-controls":"panel_motion"},["Motion"]],["button",{"class":"tab","role":"tab","data-tab":"color","aria-controls":"panel_color"},["Color"]]]],["div",{"class":"panels"},[["section",{"class":"panel","id":"panel_motion","role":"tabpanel"},[["div",{"class":"slider_block","id":"duration"},[["div",{"class":"row"},[["p",{"class":"label"},["Glide"]],["p",{"class":"value","title":"Drag sideways to adjust, or click to type"},[["input",{"type":"number","min":"0","max":"999","aria-label":"Glide duration in milliseconds"},[]],["span",{},["ms"]]]]]],["div",{"class":"slider_outer"},[["div",{"class":"slider_inner"},[]],["input",{"type":"range","min":"0","max":"999","aria-label":"Glide duration"},[]]]]]],["div",{"class":"row drop_down","id":"easing","data-open":"false"},[["p",{"class":"label","id":"easing_label"},["Easing"]],["button",{"class":"drop_down_main","aria-haspopup":"listbox","aria-expanded":"false","aria-labelledby":"easing_label easing_value"},[["span",{"class":"active_choice","id":"easing_value"},[]],["svg",{"class":"drop_down_chevron","width":"16","height":"16","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.2","stroke-linecap":"round","aria-hidden":"true"},[["line",{"x1":"9","y1":"18","x2":"15","y2":"12"},[]],["line",{"x1":"15","y1":"12","x2":"9","y2":"6"},[]]]]]],["div",{"class":"drop_down_menu","role":"listbox","aria-labelledby":"easing_label"},[["div",{"role":"option","data-option":"ease-out"},["Ease Out"]],["div",{"role":"option","data-option":"ease-in-out"},["Ease In & Out"]],["div",{"role":"option","data-option":"spring"},["Spring"]],["div",{"role":"option","data-option":"linear"},["Linear"]]]]]],["div",{"class":"slider_block","id":"width"},[["div",{"class":"row"},[["p",{"class":"label"},["Width"]],["p",{"class":"value","title":"Drag sideways to adjust, or click to type"},[["input",{"type":"number","min":"1","max":"6","aria-label":"Caret width in pixels"},[]],["span",{},["px"]]]]]],["div",{"class":"slider_outer"},[["div",{"class":"slider_inner"},[]],["input",{"type":"range","min":"1","max":"6","aria-label":"Caret width"},[]]]]]],["label",{"class":"row switch_container"},[["p",{"class":"label"},["Blink"]],["input",{"type":"checkbox","id":"blink"},[]],["svg",{"class":"switch","width":"35","height":"19","viewBox":"0 0 35 19","aria-hidden":"true"},[["rect",{"class":"switch_bg","width":"35","height":"19","rx":"9.5"},[]],["rect",{"class":"switch_knob","x":"2","y":"2","width":"15","height":"15","rx":"7.5","fill":"url(#knob_fill)","filter":"url(#knob_shadow)"},[]]]]]]]],["section",{"class":"panel","id":"panel_color","role":"tabpanel"},[["div",{"class":"row"},[["div",{"class":"swatch_hex"},[["div",{"id":"color_picker_bar"},[]],["input",{"id":"color_input","spellcheck":"false","autocomplete":"off","aria-label":"Hex color"},[]],["button",{"class":"icon_button","id":"eyedropper","title":"Pick a color from the screen","aria-label":"Pick a color from the screen","hidden":""},[["svg",{"width":"14","height":"14","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},[["path",{"d":"m2 22 1-1h3l9-9"},[]],["path",{"d":"M3 21v-3l9-9"},[]],["path",{"d":"m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"},[]]]]]]]],["label",{"class":"switch_container small"},[["p",{},["Match text"]],["input",{"type":"checkbox","id":"match"},[]],["svg",{"class":"switch","width":"35","height":"19","viewBox":"0 0 35 19","aria-hidden":"true"},[["rect",{"class":"switch_bg","width":"35","height":"19","rx":"9.5"},[]],["rect",{"class":"switch_knob","x":"2","y":"2","width":"15","height":"15","rx":"7.5","fill":"url(#knob_fill)","filter":"url(#knob_shadow)"},[]]]]]]]],["div",{"class":"picker"},[["canvas",{"id":"color_field","tabindex":"0","aria-label":"Saturation and brightness"},[]],["canvas",{"id":"color_slider","tabindex":"0","aria-label":"Hue"},[]],["canvas",{"id":"opacity_slider","tabindex":"0","aria-label":"Opacity"},[]]]],["div",{"class":"row rainbow_row"},[["label",{"class":"label rainbow_label","for":"rainbow"},["Rainbow"]],["div",{"class":"rainbow_controls"},[["div",{"class":"speed"},[["span",{"class":"speed_label","aria-hidden":"true"},["Speed"]],["div",{"class":"slider_block mini","id":"rainbow_speed"},[["div",{"class":"slider_outer"},[["div",{"class":"slider_inner"},[]],["input",{"type":"range","min":"1","max":"10","step":"any","aria-label":"Rainbow speed"},[]]]]]]]],["label",{"class":"switch_container"},[["input",{"type":"checkbox","id":"rainbow"},[]],["svg",{"class":"switch","width":"35","height":"19","viewBox":"0 0 35 19","aria-hidden":"true"},[["rect",{"class":"switch_bg","width":"35","height":"19","rx":"9.5"},[]],["rect",{"class":"switch_knob","x":"2","y":"2","width":"15","height":"15","rx":"7.5","fill":"url(#knob_fill)","filter":"url(#knob_shadow)"},[]]]]]]]]]]]]]],["footer",{"id":"site_row","hidden":""},[["label",{"class":"row switch_container"},[["p",{"class":"label"},["On ",["span",{"id":"site_name"},[]]]],["input",{"type":"checkbox","id":"site"},[]],["svg",{"class":"switch","width":"35","height":"19","viewBox":"0 0 35 19","aria-hidden":"true"},[["rect",{"class":"switch_bg","width":"35","height":"19","rx":"9.5"},[]],["rect",{"class":"switch_knob","x":"2","y":"2","width":"15","height":"15","rx":"7.5","fill":"url(#knob_fill)","filter":"url(#knob_shadow)"},[]]]]]]]]]];
-  const UI_CSS = "/* Look and components from dooovid/SmoothCursorExtension's popup.\n   Everything hangs off .ui, so the same sheet styles the extension popup and\n   the injected menu's shadow root (dev/inject/menu.js). */\n.ui {\n  interpolate-size: allow-keywords;\n  color-scheme: dark;\n  --bg: #212121;\n  --field: #1a1a1a;\n  --text: #ececec;\n  --muted: #9a9a9a;\n  --line: #303030;\n  --edge: #3d3d3d;\n  --accent: #c695ff;\n  --on: #05df72;\n  --ease: cubic-bezier(.16, 1, .3, 1);\n  --track: linear-gradient(180deg, #737373 0%, #3D3D3D 100%);\n  --metal: linear-gradient(180deg, #FFF 0%, #A8A8A8 87.5%);\n}\n\n* {\n  box-sizing: border-box;\n  font-family: Inter var, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,\n    Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;\n}\n\n/* The extension popup's page; Chrome sizes the popup to it. */\nbody { width: 300px; margin: 0; background: #212121; }\n\n.ui {\n  width: 300px;\n  padding: 14px;\n  background: var(--bg);\n  color: var(--text);\n  font-size: 13px;\n  line-height: 1.3;\n  user-select: none;\n}\n\np, h1 { margin: 0; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n.defs { position: absolute; width: 0; height: 0; }\n\n/* Everything except the master switch fades back when it's off. */\n.ui.off .tabs, .ui.off .panels, .ui.off footer { opacity: .35; pointer-events: none; }\n.tabs, .panels, footer { transition: opacity .3s; }\n\n/* No transitions while the saved state is applied on open, except the slider\n   fills, which ease in to their values. */\n.ui.opening *:not(.slider_inner) { transition: none !important; }\n\n/* ---------- header and try-it field ---------- */\n\nheader { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }\nheader img { width: 22px; height: 22px; }\nheader h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }\n\n#try {\n  display: block;\n  width: 100%;\n  padding: 8px 10px;\n  border: 1px solid var(--edge);\n  border-radius: 8px;\n  background: var(--field);\n  color: var(--text);\n  font-size: 13px;\n  line-height: 1.4;\n  resize: none;\n  outline: none;\n  transition: border-color .25s;\n}\n#try:focus { border-color: var(--accent); }\n#try::placeholder { color: #777; }\n\n/* ---------- tabs ---------- */\n\n/* The bar and pill reuse the slider's track and fill, and the pill glides. */\n.tabs {\n  position: relative;\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  height: 30px;\n  margin: 12px 0 14px;\n  padding: 2px;\n  border-radius: 8px;\n  background: var(--track);\n}\n.tab_pill {\n  position: absolute;\n  top: 2px;\n  bottom: 2px;\n  left: 2px;\n  width: calc(50% - 2px);\n  border-radius: 6px;\n  background: var(--metal);\n  box-shadow: 0 4px 4px rgba(0, 0, 0, .25);\n  transition: translate .45s var(--ease);\n}\n.ui[data-tab=\"color\"] .tab_pill { translate: 100% 0; }\n.tab {\n  position: relative;\n  border: 0;\n  border-radius: 6px;\n  background: none;\n  color: #f2f2f2;\n  font-size: 12.5px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: color .3s;\n}\n.tab[aria-selected=\"true\"] { color: #1b1b1b; }\n\n/* Both panels share one grid cell, so the area is as tall as the taller one\n   and switching tabs never resizes the popup. The hidden one stays laid out\n   (the color canvases need their size) but invisible.\n   Switching is a hand-off, never an overlap: the old panel slips out fast,\n   then the new one eases in from the side the pill is heading, coming into\n   focus as it does. */\n/* The panel area spans the popup's full 300px and clips sideways, so neither\n   the waiting panel, parked 12px to one side, nor the slide between tabs can\n   push the content wider. Chrome sizes the popup to its content, so any\n   overflow there would change the popup's width per tab. */\n.panels { display: grid; margin: 0 -14px; padding: 0 14px; overflow-x: clip; }\n.panel {\n  grid-area: 1 / 1;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  transition:\n    opacity .3s cubic-bezier(.2, .7, .3, 1) .12s,\n    translate .45s var(--ease) .12s,\n    filter .3s ease .12s,\n    visibility 0s .12s;\n}\n.ui[data-tab=\"motion\"] #panel_color, .ui[data-tab=\"color\"] #panel_motion {\n  opacity: 0;\n  visibility: hidden;\n  filter: blur(3px);\n  transition: opacity .14s ease-in, translate .14s ease-in, filter .14s ease-in, visibility 0s .14s;\n}\n.ui[data-tab=\"motion\"] #panel_color { translate: 12px 0; }\n.ui[data-tab=\"color\"] #panel_motion { translate: -12px 0; }\n/* Chrome stalls to build a GPU shader the first time it draws each kind of\n   thing, so while the UI opens it draws everything it will need later, at an\n   opacity too low to see: the hidden panel, and boxes blurred at each size the\n   switch's blur passes through (ui.js adds them), since every blur size needs\n   shaders of its own. A box the panel's size, solid or see-through with some\n   text, like the panels, so they're blurred with the same shaders. All of it\n   is built in the one pause as the UI opens, and ui.js keeps .opening on until\n   the GPU has caught up. Opacity 0 or visibility: hidden wouldn't do: Chrome\n   skips painting those. */\n.ui.opening[data-tab=\"motion\"] #panel_color, .ui.opening[data-tab=\"color\"] #panel_motion {\n  opacity: .01;\n  visibility: visible;\n}\n.gpu_warmup { position: absolute; top: 0; left: 0; opacity: .01; pointer-events: none; }\n.gpu_warmup i { position: absolute; top: 0; left: 0; width: 272px; height: 200px; color: #fff; will-change: filter; }\n.gpu_warmup i.solid { background: #fff; }\n/* Motion has fewer rows; spread them over the shared height. */\n#panel_motion { justify-content: space-between; }\n\n/* ---------- rows ---------- */\n\n.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }\n.label { font-weight: 500; }\n/* Editable values are soft chips: a faint fill at rest so they read as\n   fields, lit on hover, lavender while scrubbing or typing. */\n.value, #color_input, .icon_button {\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: rgb(255 255 255 / .05);\n  transition: background .2s, border-color .2s, box-shadow .2s;\n}\n.value:hover, #color_input:hover, .icon_button:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .14); }\n.value.scrubbing { background: rgb(198 149 255 / .16); border-color: rgb(198 149 255 / .45); }\n.value:focus-within, #color_input:focus, .icon_button.picking {\n  background: rgb(198 149 255 / .12);\n  border-color: var(--accent);\n  box-shadow: 0 0 0 3px rgb(198 149 255 / .15);\n}\n.value {\n  display: flex;\n  align-items: baseline;\n  gap: 3px;\n  padding: 2px 7px 2px 4px;\n  color: var(--muted);\n  font-variant-numeric: tabular-nums;\n  cursor: ew-resize;\n  user-select: none;\n}\n.value:focus-within { cursor: text; }\n.value input[type=\"number\"] {\n  width: 30px;\n  padding: 0;\n  border: 0;\n  outline: none;\n  background: transparent;\n  color: var(--text);\n  font-size: 13px;\n  font-weight: 500;\n  text-align: right;\n  cursor: inherit;\n  appearance: textfield;\n}\ninput::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; margin: 0; }\n\nfooter { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }\nfooter[hidden] { display: none; }\nfooter .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n#site_name { color: var(--muted); }\n\n/* ---------- switch ---------- */\n\n.switch_container { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }\n.switch_container input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }\n.switch_container input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }\n.switch { flex: none; }\n.switch_bg { fill: #C7C7C7; transition: fill .2s; }\n/* The knob stretches while pressed, then springs across. */\n.switch_knob { transition: x .3s var(--ease), width .3s var(--ease); }\n.switch_container:active .switch_knob { width: 19px; }\n.switch_container input:checked + .switch .switch_bg { fill: var(--on); }\n.switch_container input:checked + .switch .switch_knob { x: 18px; }\n.switch_container:active input:checked + .switch .switch_knob { x: 14px; }\n.switch_container.small { gap: 7px; color: var(--muted); font-size: 12px; }\n.switch_container.small .switch { width: 29px; height: 16px; }\n\n/* ---------- slider ---------- */\n\n.slider_block { display: flex; flex-direction: column; gap: 7px; }\n.slider_outer {\n  position: relative;\n  height: 16px;\n  padding: 2px;\n  border-radius: 6px;\n  background: var(--track);\n}\n.slider_outer:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }\n/* The fill trails the value on a long ease, the signature \"catch up\" feel. */\n.slider_inner {\n  position: absolute;\n  left: 2px;\n  top: 2px;\n  width: 1%;\n  height: 12px;\n  border-radius: 4px;\n  background: var(--metal);\n  box-shadow: 0 3px 4px rgba(0, 0, 0, .25);\n  transition: width 1s cubic-bezier(.01, .99, .17, 1);\n  pointer-events: none;\n}\n/* Mid-drag on a continuous slider, script eases the fill instead\n   (Slider.beginDrag in popup.js). */\n.slider_outer.dragging .slider_inner { transition: none; }\n/* The real range input sits invisibly on top, so drag, click and arrow keys\n   all work natively. */\n.slider_outer input[type=\"range\"] {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n\n/* ---------- dropdown ---------- */\n\n.drop_down { position: relative; z-index: 10; }\n.drop_down_main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  width: 140px;\n  padding: 4px 6px 4px 10px;\n  border: 1px solid var(--edge);\n  border-radius: 6px;\n  background: var(--field);\n  color: var(--text);\n  font-size: 12.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: border-radius .3s, border-color .25s;\n}\n.drop_down_main:hover { border-color: #5a5a5a; }\n.active_choice { display: inline-block; }\n.drop_down_chevron { color: var(--muted); transition: rotate .3s; }\n.drop_down[data-open=\"true\"] .drop_down_main { border-radius: 6px 6px 0 0; }\n.drop_down[data-open=\"true\"] .drop_down_chevron { rotate: 90deg; }\n\n/* The menu clips its options as it grows, and the box you see is its\n   ::before. A border missing on one side, with rounded corners, is painted\n   side by side through polygon clips, and so is a rounded clip with uneven\n   corners. Either one has Chrome draw the whole menu with 4x multisampling,\n   which needs its own GPU shaders, compiled the first time the menu opens.\n   So the clip is a plain rectangle and the box has the same border all round,\n   its top edge cut off by the clip. The padding stands in for the border. */\n.drop_down_menu {\n  position: absolute;\n  top: 100%;\n  right: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  width: 140px;\n  height: 0;\n  padding: 0 5px;\n  overflow: hidden;\n  isolation: isolate;\n  opacity: 0;\n  visibility: hidden;\n  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 4px 6px -4px rgb(0 0 0 / .4);\n  transition: height .3s var(--ease), padding .3s var(--ease), opacity .3s, visibility 0s .3s;\n}\n.drop_down_menu::before {\n  content: \"\";\n  position: absolute;\n  inset: -1px 0 0;\n  z-index: -1;\n  border: 1px solid var(--edge);\n  border-radius: 0 0 6px 6px;\n  background: var(--field);\n}\n.drop_down[data-open=\"true\"] .drop_down_menu {\n  height: auto;\n  padding: 4px 5px 5px;\n  opacity: 1;\n  visibility: visible;\n  transition: height .3s var(--ease), padding .3s var(--ease), opacity .3s, visibility 0s;\n}\n.drop_down_menu > div {\n  padding: 5px 7px;\n  border-radius: 5px;\n  font-size: 12.5px;\n  cursor: pointer;\n  transition: .3s;\n}\n/* The highlight swells a little sideways. Shadows rather than scale: a scaled\n   rounded box inside the menu's clip has Chrome multisample the menu, with\n   its own GPU shaders built on the first open. */\n.drop_down_menu > div:hover, .drop_down_menu > div.active { background-color: #333; box-shadow: -1.3px 0 #333, 1.3px 0 #333; }\n.drop_down_menu > div[aria-selected=\"true\"] { color: var(--accent); }\n\n/* ---------- color ---------- */\n\n.swatch_hex { display: flex; align-items: center; gap: 8px; }\n#color_picker_bar {\n  width: 22px;\n  height: 22px;\n  flex: none;\n  border-radius: 6px;\n  background:\n    linear-gradient(var(--color, #000), var(--color, #000)),\n    repeating-conic-gradient(#9e9e9e 0 25%, #c8c8c8 0 50%) 0 0 / 8px 8px;\n  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);\n}\n#color_input {\n  width: 84px;\n  padding: 3px 7px;\n  outline: none;\n  color: var(--text);\n  font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;\n}\n#color_input.bad { border-color: #ff6b6b; box-shadow: 0 0 0 3px rgb(255 107 107 / .15); }\n\n/* Eyedropper: an icon-only chip that glows while Chrome's picker is open. */\n.icon_button {\n  display: grid;\n  place-items: center;\n  width: 26px;\n  height: 26px;\n  flex: none;\n  padding: 0;\n  color: var(--muted);\n  cursor: pointer;\n}\n.icon_button[hidden] { display: none; }\n.icon_button:hover { color: var(--text); }\n.icon_button:active { scale: .92; }\n.icon_button.picking { color: var(--accent); }\n/* The eyedropper is drawn with stroked curves, which have Chrome draw\n   whatever shares its layer with 4x multisampling: the whole Color panel,\n   every frame of a color drag, with extra GPU shaders compiled on first use.\n   A layer of its own keeps that to the icon. */\n.icon_button svg { will-change: transform; }\n\n/* Canvases run 10px past each side so a handle can sit on the edge; the\n   visible field lines up with everything else. */\n.picker { display: grid; gap: 6px; margin: -4px -10px 0; transition: opacity .3s; }\n.picker canvas { display: block; width: 100%; touch-action: none; }\n#color_field { height: 104px; cursor: crosshair; }\n#color_slider, #opacity_slider { height: 18px; cursor: pointer; }\n/* Under Match text, everything that belongs to the custom color steps back\n   together. It all stays usable: touching any of it switches back. */\n.swatch_hex, .rainbow_row { transition: opacity .3s; }\n.ui.match :is(.swatch_hex, .picker, .rainbow_row) { opacity: .4; }\n.ui.match :is(.swatch_hex, .picker, .rainbow_row):hover { opacity: .7; }\n\n/* ---------- rainbow ---------- */\n\n.rainbow_controls { display: flex; align-items: center; gap: 10px; }\n/* The speed control slides out from behind the switch while the rainbow runs. */\n.speed {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  width: 142px;\n  overflow: clip;\n  overflow-clip-margin: 4px;\n  transition: width .45s var(--ease), opacity .3s;\n}\n.ui:not(.rainbow) .speed { width: 0; opacity: 0; pointer-events: none; }\n.speed_label { flex: none; color: var(--muted); font-size: 12px; }\n.slider_block.mini { flex: none; width: 96px; }\n.rainbow_label { cursor: pointer; }\n#rainbow:checked + .switch .switch_bg { fill: url(#rainbow_fill); }\n/* The label's gradient is shifted by the rainbow's current hue (popup.js),\n   so it moves with the caret and never jumps when the speed changes. */\n.ui.rainbow .rainbow_label {\n  background: linear-gradient(90deg, #ff4d4d, #ffb84d, #e8ff4d, #4dff88, #4dd2ff, #a64dff, #ff4d4d)\n    var(--rainbow-shift, 0px) 0 / 120px 100% repeat-x;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n}\n\n/* The injected menu's window (dev/inject/menu.js). Everything inside it is styled\n   by extension/popup.css, which the build puts ahead of this. */\n\n/* The menu's host is a popover, so it has a ::backdrop. A page rule written as\n   plain `::backdrop { … }` would paint it over the whole page. */\n:host::backdrop { display: none !important; }\n\n.window {\n  position: fixed;\n  top: 24px;\n  left: 24px;\n  border-radius: 14px;\n  box-shadow: 0 24px 48px -12px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .09);\n  opacity: 0;\n  scale: .96;\n  translate: 0 -8px;\n  visibility: hidden;\n  pointer-events: none;\n  transform-origin: top center;\n  transition:\n    opacity .16s ease-in,\n    scale .2s cubic-bezier(.16, 1, .3, 1),\n    translate .2s cubic-bezier(.16, 1, .3, 1),\n    visibility 0s .2s;\n}\n.window.open {\n  opacity: 1;\n  scale: 1;\n  translate: 0 0;\n  visibility: visible;\n  pointer-events: auto;\n  transition:\n    opacity .2s cubic-bezier(.2, .7, .3, 1),\n    scale .3s cubic-bezier(.16, 1, .3, 1),\n    translate .3s cubic-bezier(.16, 1, .3, 1),\n    visibility 0s;\n}\n/* Before it first opens: drawn in its starting pose, too faint to see, so\n   the GPU builds its shaders before the animation (menu.js). */\n.window.warming {\n  opacity: .01;\n  visibility: visible;\n  transition: none;\n}\n\n.ui.injected { border-radius: 14px; }\n/* The page's own field is the preview here. */\n.ui.injected #try { display: none; }\n.ui.injected .tabs { margin-top: 0; }\n.ui.injected header { cursor: grab; }\n.window.dragging header { cursor: grabbing; }\nheader .logo { flex: none; width: 22px; height: 22px; }\n\n.menu_close {\n  display: grid;\n  place-items: center;\n  width: 24px;\n  height: 24px;\n  margin-right: -4px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: rgb(255 255 255 / .6);\n  font-size: 18px;\n  line-height: 1;\n  cursor: pointer;\n  transition: background .15s, color .15s;\n}\n.menu_close:hover { background: rgb(255 255 255 / .12); color: #fff; }\n";
+  const UI_CSS = "/* Look and components from dooovid/SmoothCursorExtension's popup.\r\n   Everything hangs off .ui, so the same sheet styles the extension popup and\r\n   the injected menu's shadow root (dev/inject/menu.js). */\r\n.ui {\r\n  interpolate-size: allow-keywords;\r\n  color-scheme: dark;\r\n  --bg: #212121;\r\n  --field: #1a1a1a;\r\n  --text: #ececec;\r\n  --muted: #9a9a9a;\r\n  --line: #303030;\r\n  --edge: #3d3d3d;\r\n  --accent: #c695ff;\r\n  --on: #05df72;\r\n  --ease: cubic-bezier(.16, 1, .3, 1);\r\n  --track: linear-gradient(180deg, #737373 0%, #3D3D3D 100%);\r\n  --metal: linear-gradient(180deg, #FFF 0%, #A8A8A8 87.5%);\r\n}\r\n\r\n* {\r\n  box-sizing: border-box;\r\n  font-family: Inter var, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,\r\n    Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;\r\n}\r\n\r\n/* The extension popup's page; Chrome sizes the popup to it. */\r\nbody { width: 300px; margin: 0; background: #212121; }\r\n\r\n.ui {\r\n  width: 300px;\r\n  padding: 14px;\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  font-size: 13px;\r\n  line-height: 1.3;\r\n  user-select: none;\r\n}\r\n\r\np, h1 { margin: 0; }\r\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\r\n.defs { position: absolute; width: 0; height: 0; }\r\n\r\n/* Everything except the master switch fades back when it's off. */\r\n.ui.off .tabs, .ui.off .panels, .ui.off footer { opacity: .35; pointer-events: none; }\r\n.tabs, .panels, footer { transition: opacity .3s; }\r\n\r\n/* No transitions while the saved state is applied on open, except the slider\r\n   fills, which ease in to their values. */\r\n.ui.opening *:not(.slider_inner) { transition: none !important; }\r\n\r\n/* ---------- header and try-it field ---------- */\r\n\r\nheader { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }\r\nheader img { width: 22px; height: 22px; }\r\nheader h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }\r\n\r\n#try {\r\n  display: block;\r\n  width: 100%;\r\n  padding: 8px 10px;\r\n  border: 1px solid var(--edge);\r\n  border-radius: 8px;\r\n  background: var(--field);\r\n  color: var(--text);\r\n  font-size: 13px;\r\n  line-height: 1.4;\r\n  resize: none;\r\n  outline: none;\r\n  transition: border-color .25s;\r\n}\r\n#try:focus { border-color: var(--accent); }\r\n#try::placeholder { color: #777; }\r\n\r\n/* ---------- tabs ---------- */\r\n\r\n/* The bar and pill reuse the slider's track and fill, and the pill glides. */\r\n.tabs {\r\n  position: relative;\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  height: 30px;\r\n  margin: 12px 0 14px;\r\n  padding: 2px;\r\n  border-radius: 8px;\r\n  background: var(--track);\r\n}\r\n.tab_pill {\r\n  position: absolute;\r\n  top: 2px;\r\n  bottom: 2px;\r\n  left: 2px;\r\n  width: calc(50% - 2px);\r\n  border-radius: 6px;\r\n  background: var(--metal);\r\n  box-shadow: 0 4px 4px rgba(0, 0, 0, .25);\r\n  transition: translate .45s var(--ease);\r\n}\r\n.ui[data-tab=\"color\"] .tab_pill { translate: 100% 0; }\r\n.tab {\r\n  position: relative;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: none;\r\n  color: #f2f2f2;\r\n  font-size: 12.5px;\r\n  font-weight: 600;\r\n  cursor: pointer;\r\n  transition: color .3s;\r\n}\r\n.tab[aria-selected=\"true\"] { color: #1b1b1b; }\r\n\r\n/* Both panels share one grid cell, so the area is as tall as the taller one\r\n   and switching tabs never resizes the popup. The hidden one stays laid out\r\n   (the color canvases need their size) but invisible.\r\n   Switching is a hand-off, never an overlap: the old panel slips out fast,\r\n   then the new one eases in from the side the pill is heading, coming into\r\n   focus as it does. */\r\n/* The panel area spans the popup's full 300px and clips sideways, so neither\r\n   the waiting panel, parked 12px to one side, nor the slide between tabs can\r\n   push the content wider. Chrome sizes the popup to its content, so any\r\n   overflow there would change the popup's width per tab. */\r\n.panels { display: grid; margin: 0 -14px; padding: 0 14px; overflow-x: clip; }\r\n.panel {\r\n  grid-area: 1 / 1;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 14px;\r\n  transition:\r\n    opacity .3s cubic-bezier(.2, .7, .3, 1) .12s,\r\n    translate .45s var(--ease) .12s,\r\n    filter .3s ease .12s,\r\n    visibility 0s .12s;\r\n}\r\n.ui[data-tab=\"motion\"] #panel_color, .ui[data-tab=\"color\"] #panel_motion {\r\n  opacity: 0;\r\n  visibility: hidden;\r\n  filter: blur(3px);\r\n  transition: opacity .14s ease-in, translate .14s ease-in, filter .14s ease-in, visibility 0s .14s;\r\n}\r\n.ui[data-tab=\"motion\"] #panel_color { translate: 12px 0; }\r\n.ui[data-tab=\"color\"] #panel_motion { translate: -12px 0; }\r\n/* Chrome stalls to build a GPU shader the first time it draws each kind of\r\n   thing, so while the UI opens it draws everything it will need later, at an\r\n   opacity too low to see: the hidden panel, and boxes blurred at each size the\r\n   switch's blur passes through (ui.js adds them), since every blur size needs\r\n   shaders of its own. A box the panel's size, solid or see-through with some\r\n   text, like the panels, so they're blurred with the same shaders. All of it\r\n   is built in the one pause as the UI opens, and ui.js keeps .opening on until\r\n   the GPU has caught up. Opacity 0 or visibility: hidden wouldn't do: Chrome\r\n   skips painting those. */\r\n.ui.opening[data-tab=\"motion\"] #panel_color, .ui.opening[data-tab=\"color\"] #panel_motion {\r\n  opacity: .01;\r\n  visibility: visible;\r\n}\r\n.gpu_warmup { position: absolute; top: 0; left: 0; opacity: .01; pointer-events: none; }\r\n.gpu_warmup i { position: absolute; top: 0; left: 0; width: 272px; height: 200px; color: #fff; will-change: filter; }\r\n.gpu_warmup i.solid { background: #fff; }\r\n/* Motion has fewer rows; spread them over the shared height. */\r\n#panel_motion { justify-content: space-between; }\r\n\r\n/* ---------- rows ---------- */\r\n\r\n.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }\r\n.label { font-weight: 500; }\r\n/* Editable values are soft chips: a faint fill at rest so they read as\r\n   fields, lit on hover, lavender while scrubbing or typing. */\r\n.value, #color_input, .icon_button {\r\n  border: 1px solid transparent;\r\n  border-radius: 6px;\r\n  background: rgb(255 255 255 / .05);\r\n  transition: background .2s, border-color .2s, box-shadow .2s;\r\n}\r\n.value:hover, #color_input:hover, .icon_button:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .14); }\r\n.value.scrubbing { background: rgb(198 149 255 / .16); border-color: rgb(198 149 255 / .45); }\r\n.value:focus-within, #color_input:focus, .icon_button.picking {\r\n  background: rgb(198 149 255 / .12);\r\n  border-color: var(--accent);\r\n  box-shadow: 0 0 0 3px rgb(198 149 255 / .15);\r\n}\r\n.value {\r\n  display: flex;\r\n  align-items: baseline;\r\n  gap: 3px;\r\n  padding: 2px 7px 2px 4px;\r\n  color: var(--muted);\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: ew-resize;\r\n  user-select: none;\r\n}\r\n.value:focus-within { cursor: text; }\r\n.value input[type=\"number\"] {\r\n  width: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  outline: none;\r\n  background: transparent;\r\n  color: var(--text);\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  text-align: right;\r\n  cursor: inherit;\r\n  appearance: textfield;\r\n}\r\ninput::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; margin: 0; }\r\n\r\nfooter { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }\r\nfooter[hidden] { display: none; }\r\nfooter .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\r\n#site_name { color: var(--muted); }\r\n\r\n/* ---------- switch ---------- */\r\n\r\n.switch_container { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }\r\n.switch_container input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }\r\n.switch_container input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }\r\n.switch { flex: none; }\r\n.switch_bg { fill: #C7C7C7; transition: fill .2s; }\r\n/* The knob stretches while pressed, then springs across. */\r\n.switch_knob { transition: x .3s var(--ease), width .3s var(--ease); }\r\n.switch_container:active .switch_knob { width: 19px; }\r\n.switch_container input:checked + .switch .switch_bg { fill: var(--on); }\r\n.switch_container input:checked + .switch .switch_knob { x: 18px; }\r\n.switch_container:active input:checked + .switch .switch_knob { x: 14px; }\r\n.switch_container.small { gap: 7px; color: var(--muted); font-size: 12px; }\r\n.switch_container.small .switch { width: 29px; height: 16px; }\r\n\r\n/* ---------- slider ---------- */\r\n\r\n.slider_block { display: flex; flex-direction: column; gap: 7px; }\r\n.slider_outer {\r\n  position: relative;\r\n  height: 16px;\r\n  padding: 2px;\r\n  border-radius: 6px;\r\n  background: var(--track);\r\n}\r\n.slider_outer:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }\r\n/* The fill trails the value on a long ease, the signature \"catch up\" feel. */\r\n.slider_inner {\r\n  position: absolute;\r\n  left: 2px;\r\n  top: 2px;\r\n  width: 1%;\r\n  height: 12px;\r\n  border-radius: 4px;\r\n  background: var(--metal);\r\n  box-shadow: 0 3px 4px rgba(0, 0, 0, .25);\r\n  transition: width 1s cubic-bezier(.01, .99, .17, 1);\r\n  pointer-events: none;\r\n}\r\n/* Mid-drag on a continuous slider, script eases the fill instead\r\n   (Slider.beginDrag in popup.js). */\r\n.slider_outer.dragging .slider_inner { transition: none; }\r\n/* The real range input sits invisibly on top, so drag, click and arrow keys\r\n   all work natively. */\r\n.slider_outer input[type=\"range\"] {\r\n  position: absolute;\r\n  inset: 0;\r\n  width: 100%;\r\n  height: 100%;\r\n  margin: 0;\r\n  opacity: 0;\r\n  cursor: pointer;\r\n}\r\n\r\n/* ---------- dropdown ---------- */\r\n\r\n.drop_down { position: relative; z-index: 10; }\r\n.drop_down_main {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 6px;\r\n  width: 140px;\r\n  padding: 4px 6px 4px 10px;\r\n  border: 1px solid var(--edge);\r\n  border-radius: 6px;\r\n  background: var(--field);\r\n  color: var(--text);\r\n  font-size: 12.5px;\r\n  font-weight: 500;\r\n  cursor: pointer;\r\n  transition: border-radius .3s, border-color .25s;\r\n}\r\n.drop_down_main:hover { border-color: #5a5a5a; }\r\n.active_choice { display: inline-block; }\r\n.drop_down_chevron { color: var(--muted); transition: rotate .3s; }\r\n.drop_down[data-open=\"true\"] .drop_down_main { border-radius: 6px 6px 0 0; }\r\n.drop_down[data-open=\"true\"] .drop_down_chevron { rotate: 90deg; }\r\n\r\n/* The menu clips its options as it grows, and the box you see is its\r\n   ::before. A border missing on one side, with rounded corners, is painted\r\n   side by side through polygon clips, and so is a rounded clip with uneven\r\n   corners. Either one has Chrome draw the whole menu with 4x multisampling,\r\n   which needs its own GPU shaders, compiled the first time the menu opens.\r\n   So the clip is a plain rectangle and the box has the same border all round,\r\n   its top edge cut off by the clip. The padding stands in for the border. */\r\n.drop_down_menu {\r\n  position: absolute;\r\n  top: 100%;\r\n  right: 0;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 2px;\r\n  width: 140px;\r\n  height: 0;\r\n  padding: 0 5px;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  opacity: 0;\r\n  visibility: hidden;\r\n  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 4px 6px -4px rgb(0 0 0 / .4);\r\n  transition: height .3s var(--ease), padding .3s var(--ease), opacity .3s, visibility 0s .3s;\r\n}\r\n.drop_down_menu::before {\r\n  content: \"\";\r\n  position: absolute;\r\n  inset: -1px 0 0;\r\n  z-index: -1;\r\n  border: 1px solid var(--edge);\r\n  border-radius: 0 0 6px 6px;\r\n  background: var(--field);\r\n}\r\n.drop_down[data-open=\"true\"] .drop_down_menu {\r\n  height: auto;\r\n  padding: 4px 5px 5px;\r\n  opacity: 1;\r\n  visibility: visible;\r\n  transition: height .3s var(--ease), padding .3s var(--ease), opacity .3s, visibility 0s;\r\n}\r\n.drop_down_menu > div {\r\n  padding: 5px 7px;\r\n  border-radius: 5px;\r\n  font-size: 12.5px;\r\n  cursor: pointer;\r\n  transition: .3s;\r\n}\r\n/* The highlight swells a little sideways. Shadows rather than scale: a scaled\r\n   rounded box inside the menu's clip has Chrome multisample the menu, with\r\n   its own GPU shaders built on the first open. */\r\n.drop_down_menu > div:hover, .drop_down_menu > div.active { background-color: #333; box-shadow: -1.3px 0 #333, 1.3px 0 #333; }\r\n.drop_down_menu > div[aria-selected=\"true\"] { color: var(--accent); }\r\n\r\n/* ---------- color ---------- */\r\n\r\n.swatch_hex { display: flex; align-items: center; gap: 8px; }\r\n#color_picker_bar {\r\n  width: 22px;\r\n  height: 22px;\r\n  flex: none;\r\n  border-radius: 6px;\r\n  background:\r\n    linear-gradient(var(--color, #000), var(--color, #000)),\r\n    repeating-conic-gradient(#9e9e9e 0 25%, #c8c8c8 0 50%) 0 0 / 8px 8px;\r\n  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);\r\n}\r\n#color_input {\r\n  width: 84px;\r\n  padding: 3px 7px;\r\n  outline: none;\r\n  color: var(--text);\r\n  font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;\r\n}\r\n#color_input.bad { border-color: #ff6b6b; box-shadow: 0 0 0 3px rgb(255 107 107 / .15); }\r\n\r\n/* Eyedropper: an icon-only chip that glows while Chrome's picker is open. */\r\n.icon_button {\r\n  display: grid;\r\n  place-items: center;\r\n  width: 26px;\r\n  height: 26px;\r\n  flex: none;\r\n  padding: 0;\r\n  color: var(--muted);\r\n  cursor: pointer;\r\n}\r\n.icon_button[hidden] { display: none; }\r\n.icon_button:hover { color: var(--text); }\r\n.icon_button:active { scale: .92; }\r\n.icon_button.picking { color: var(--accent); }\r\n/* The eyedropper is drawn with stroked curves, which have Chrome draw\r\n   whatever shares its layer with 4x multisampling: the whole Color panel,\r\n   every frame of a color drag, with extra GPU shaders compiled on first use.\r\n   A layer of its own keeps that to the icon. */\r\n.icon_button svg { will-change: transform; }\r\n\r\n/* Canvases run 10px past each side so a handle can sit on the edge; the\r\n   visible field lines up with everything else. */\r\n.picker { display: grid; gap: 6px; margin: -4px -10px 0; transition: opacity .3s; }\r\n.picker canvas { display: block; width: 100%; touch-action: none; }\r\n#color_field { height: 104px; cursor: crosshair; }\r\n#color_slider, #opacity_slider { height: 18px; cursor: pointer; }\r\n/* Under Match text, everything that belongs to the custom color steps back\r\n   together. It all stays usable: touching any of it switches back. */\r\n.swatch_hex, .rainbow_row { transition: opacity .3s; }\r\n.ui.match :is(.swatch_hex, .picker, .rainbow_row) { opacity: .4; }\r\n.ui.match :is(.swatch_hex, .picker, .rainbow_row):hover { opacity: .7; }\r\n\r\n/* ---------- rainbow ---------- */\r\n\r\n.rainbow_controls { display: flex; align-items: center; gap: 10px; }\r\n/* The speed control slides out from behind the switch while the rainbow runs. */\r\n.speed {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 7px;\r\n  width: 142px;\r\n  overflow: clip;\r\n  overflow-clip-margin: 4px;\r\n  transition: width .45s var(--ease), opacity .3s;\r\n}\r\n.ui:not(.rainbow) .speed { width: 0; opacity: 0; pointer-events: none; }\r\n.speed_label { flex: none; color: var(--muted); font-size: 12px; }\r\n.slider_block.mini { flex: none; width: 96px; }\r\n.rainbow_label { cursor: pointer; }\r\n#rainbow:checked + .switch .switch_bg { fill: url(#rainbow_fill); }\r\n/* The label's gradient is shifted by the rainbow's current hue (popup.js),\r\n   so it moves with the caret and never jumps when the speed changes. */\r\n.ui.rainbow .rainbow_label {\r\n  background: linear-gradient(90deg, #ff4d4d, #ffb84d, #e8ff4d, #4dff88, #4dd2ff, #a64dff, #ff4d4d)\r\n    var(--rainbow-shift, 0px) 0 / 120px 100% repeat-x;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n}\r\n\n/* The injected menu's window (dev/inject/menu.js). Everything inside it is styled\r\n   by extension/popup.css, which the build puts ahead of this. */\r\n\r\n/* The menu's host is a popover, so it has a ::backdrop. A page rule written as\r\n   plain `::backdrop { … }` would paint it over the whole page. */\r\n:host::backdrop { display: none !important; }\r\n\r\n.window {\r\n  position: fixed;\r\n  top: 24px;\r\n  left: 24px;\r\n  border-radius: 14px;\r\n  box-shadow: 0 24px 48px -12px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .09);\r\n  opacity: 0;\r\n  scale: .96;\r\n  translate: 0 -8px;\r\n  visibility: hidden;\r\n  pointer-events: none;\r\n  transform-origin: top center;\r\n  transition:\r\n    opacity .16s ease-in,\r\n    scale .2s cubic-bezier(.16, 1, .3, 1),\r\n    translate .2s cubic-bezier(.16, 1, .3, 1),\r\n    visibility 0s .2s;\r\n}\r\n.window.open {\r\n  opacity: 1;\r\n  scale: 1;\r\n  translate: 0 0;\r\n  visibility: visible;\r\n  pointer-events: auto;\r\n  transition:\r\n    opacity .2s cubic-bezier(.2, .7, .3, 1),\r\n    scale .3s cubic-bezier(.16, 1, .3, 1),\r\n    translate .3s cubic-bezier(.16, 1, .3, 1),\r\n    visibility 0s;\r\n}\r\n/* Before it first opens: drawn in its starting pose, too faint to see, so\r\n   the GPU builds its shaders before the animation (menu.js). */\r\n.window.warming {\r\n  opacity: .01;\r\n  visibility: visible;\r\n  transition: none;\r\n}\r\n\r\n.ui.injected { border-radius: 14px; }\r\n/* The page's own field is the preview here. */\r\n.ui.injected #try { display: none; }\r\n.ui.injected .tabs { margin-top: 0; }\r\n.ui.injected header { cursor: grab; }\r\n.window.dragging header { cursor: grabbing; }\r\nheader .logo { flex: none; width: 22px; height: 22px; }\r\n\r\n.menu_close {\r\n  display: grid;\r\n  place-items: center;\r\n  width: 24px;\r\n  height: 24px;\r\n  margin-right: -4px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: rgb(255 255 255 / .6);\r\n  font-size: 18px;\r\n  line-height: 1;\r\n  cursor: pointer;\r\n  transition: background .15s, color .15s;\r\n}\r\n.menu_close:hover { background: rgb(255 255 255 / .12); color: #fff; }\r\n";
 
   // Settings for the pasted-in build, kept in the page's localStorage since
   // there's no extension storage here. chromeShim stands in for the slice of
@@ -60,7 +60,8 @@
   // While you type in an email field, content.js gives it a made-up type so
   // Chrome hands out its caret position, and tags it data-smooth-caret-email
   // (see "email fields" in content.js). The page's scripts should still see an
-  // email field, so a tagged field's `type` property says "email". Every other
+  // email field, so a tagged field's `type` property says "email", and its
+  // `value` trims spaces the way Chrome's email sanitization does. Every other
   // input gets the browser's own answer.
   //
   // Setting a tagged field's `type` to "email" is a no-op, as it is on a real
@@ -79,6 +80,8 @@
     const setType = type.set;
     const hasAttribute = Element.prototype.hasAttribute;
     const TAG = 'data-smooth-caret-email';
+    const isTagged = (el) => hasAttribute.call(el, TAG) && realType.call(el) === 'text';
+
     Object.defineProperty(proto, 'type', {
       ...type,
       get() {
@@ -90,6 +93,69 @@
         setType.call(this, v);
       },
     });
+
+    // Matches HTML's email value sanitization for ASCII whitespace so spaces
+    // typed or set on a swapped email field don't leak to the page.
+    const trimEdge = (s) => s.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '');
+    const trimEmail = (v, multiple) => {
+      const clean = v.replace(/[\r\n]/g, '');
+      return multiple ? clean.split(',').map(trimEdge).join(',') : trimEdge(clean);
+    };
+
+    const value = Object.getOwnPropertyDescriptor(proto, 'value');
+    const multiple = Object.getOwnPropertyDescriptor(proto, 'multiple');
+    if (!value || !value.get || !value.set || !multiple || !multiple.get) return;
+    const realValueGet = value.get;
+    const realValueSet = value.set;
+    const realMultiple = multiple.get;
+
+    // Exposed via Symbol so content.js can read the untrimmed visual text when
+    // both scripts run in the same world (smooth-caret.js and tests).
+    globalThis[Symbol.for('smoothCaret.rawValue')] = realValueGet;
+
+    Object.defineProperty(proto, 'value', {
+      ...value,
+      get() {
+        const v = realValueGet.call(this);
+        return isTagged(this) ? trimEmail(v, realMultiple.call(this)) : v;
+      },
+      set(v) {
+        if (isTagged(this)) {
+          realValueSet.call(this, trimEmail(v === null ? '' : String(v), realMultiple.call(this)));
+          return;
+        }
+        realValueSet.call(this, v);
+      },
+    });
+
+    // If a framework (like React's _valueTracker) installed an own `value`
+    // property on an input before this script ran (pasted smooth-caret.js or a
+    // reloaded extension), wrap that descriptor too so it sees trimmed values.
+    const wrappedOwn = new WeakSet();
+    function wrapOwnValue(el) {
+      if (!el || el.localName !== 'input' || wrappedOwn.has(el)) return;
+      const own = Object.getOwnPropertyDescriptor(el, 'value');
+      if (!own || !own.configurable || !own.get || !own.set) return;
+      const ownGet = own.get;
+      const ownSet = own.set;
+      Object.defineProperty(el, 'value', {
+        ...own,
+        get() {
+          const v = ownGet.call(this);
+          return isTagged(this) ? trimEmail(v, realMultiple.call(this)) : v;
+        },
+        set(v) {
+          if (isTagged(this)) v = trimEmail(v === null ? '' : String(v), realMultiple.call(this));
+          ownSet.call(this, v);
+        },
+      });
+      wrappedOwn.add(el);
+    }
+    addEventListener('focusin', (e) => {
+      const path = e.composedPath();
+      wrapOwnValue(path[0]);
+    }, true);
+    wrapOwnValue(document.activeElement);
   })();
 
   // ---------- caret (extension/content.js), handed the stand-in chrome ----------
@@ -690,7 +756,8 @@
       // Password fields draw every character as the same dot, so the mirror gets
       // placeholders instead: the password is never copied into it or kept here.
       function fieldText(el, cs) {
-        return cs.getPropertyValue('-webkit-text-security') === 'none' ? el.value : maskedText(el.value);
+        const v = rawValue(el);
+        return cs.getPropertyValue('-webkit-text-security') === 'none' ? v : maskedText(v);
       }
 
       // Chrome draws one dot per grapheme (an emoji or a letter with accents is
@@ -847,11 +914,11 @@
       //   So :invalid, checkValidity() and the bubble when Enter submits a bad
       //   address work as before.
       // - Scripts: page.js, in the page's own world, makes the tagged field's
-      //   `type` property say "email".
-      // - Value: a text field stores what's typed as it is, so the swap only lasts
-      //   while the text is something an email field stores as it is too:
-      //   printable ASCII with no spaces. When anything else is on its way in, the
-      //   field goes back to Chrome first, which trims and converts it as usual.
+      //   `type` property say "email" and trims spaces from `value` the way Chrome
+      //   does. A formdata listener trims the submitted value too.
+      // - Value: printable ASCII (spaces included) stays swapped. Unicode domains
+      //   and punycode (xn--…) need Chrome's conversion, so when anything outside
+      //   printable ASCII is on its way in, the field goes back to Chrome first.
       // The field also goes back to Chrome, its own caret included, when the swap
       // can't be kept out of sight: the field's look changed with it (a rule in a
       // stylesheet we can't read stopped applying), or the page put the
@@ -863,6 +930,7 @@
       const EMAIL_TAG = 'data-smooth-caret-email';
       const EMAIL_TYPE = 'smooth-caret-email';
       const EMAIL_SELECTOR = /\[\s*type\s*=\s*(["']?)email\1(?:\s+[is])?\s*\]/gi;
+      const rawValueGet = globalThis[Symbol.for('smoothCaret.rawValue')];
       let email = null; // the field we've swapped, and what to put back
       let emailCheck = null;
       let emailPaused = null; // a field left to Chrome until focus leaves it
@@ -871,10 +939,54 @@
       let pressPath = null; // what a mouse press that's happening right now is on
       const emailCarets = new WeakMap(); // field -> value and selection when focus left
 
-      // Text an email field stores exactly as it's typed. Chrome shows a punycode
-      // domain (xn--…) as Unicode, which a text field wouldn't.
+      function rawValue(el) {
+        return rawValueGet && el.localName === 'input' ? rawValueGet.call(el) : el.value;
+      }
+
+      function trimEmail(v, multiple) {
+        const clean = v.replace(/[\r\n]/g, '');
+        const trimEdge = (s) => s.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '');
+        return multiple ? clean.split(',').map(trimEdge).join(',') : trimEdge(clean);
+      }
+
+      // Printable ASCII (spaces included) without punycode. Chrome shows a
+      // punycode domain (xn--…) as Unicode, which a text field wouldn't.
       function plainEmail(text) {
-        return /^[\x21-\x7e]*$/.test(text) && !/xn--/i.test(text);
+        return /^[\x20-\x7e]*$/.test(text) && !/xn--/i.test(text);
+      }
+
+      // A text field checks `pattern` against what's typed, spaces and all, and
+      // against the whole list when there are commas. An email field checks each
+      // trimmed address. So while the field is swapped its pattern allows spaces
+      // around each address. It's never stricter than the email field's check;
+      // where it's looser, syncEmailValidity() reports the email field's verdict.
+      function loosePattern(pattern, multiple) {
+        const valid = (p) => {
+          try {
+            new RegExp(`^(?:${p})$`, 'v');
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        // Chrome ignores a pattern that doesn't compile, on either type.
+        if (!valid(pattern)) return pattern;
+        const one = `\\s*(?:${pattern})\\s*`;
+        const loose = multiple ? `${one}(?:,${one})*` : one;
+        // Repeating a pattern with named groups doesn't compile. Allow anything
+        // then, and leave the verdict to the email check.
+        return valid(loose) ? loose : '[\\s\\S]*';
+      }
+
+      // Puts the loose pattern on the field, again if the page has changed it.
+      function swapPattern() {
+        const { el } = email;
+        const now = el.getAttribute('pattern');
+        if (now !== null && now === email.loose && el.multiple === email.looseMultiple) return;
+        if (now !== email.loose) email.pattern = now;
+        email.loose = email.pattern === null ? null : loosePattern(email.pattern, el.multiple);
+        email.looseMultiple = el.multiple;
+        if (email.loose !== null && email.loose !== now) el.setAttribute('pattern', email.loose);
       }
 
       // Every computed style of el, as one string.
@@ -889,7 +1001,7 @@
         if (email && email.el !== el) stopEmail();
         if (email || !el || el.localName !== 'input' || el.type !== 'email') return;
         if (el.readOnly || el.disabled || !isOn()) return;
-        if (emailNative.has(el) || emailPaused === el || !plainEmail(el.value)) return;
+        if (emailNative.has(el) || emailPaused === el || !plainEmail(rawValue(el))) return;
         patchEmailRules(el);
         // Reading the styles also starts the transitions that :focus sets off, so
         // any that start after the swap are the swap's doing.
@@ -903,38 +1015,46 @@
           pageValidity: el.validity.customError,
           msg: '',
           checked: null,
+          pattern: el.getAttribute('pattern'), // the page's own
+          loose: null, // what's on the field in its place
+          looseMultiple: false,
+          // A form in a shadow root fires formdata where window can't hear it.
+          root: el.getRootNode(),
         };
+        if (email.root !== document) email.root.addEventListener('formdata', trimFormData, true);
         el.setAttribute(EMAIL_TAG, '');
         // Phones keep showing the keyboard with @ on it.
         if (email.inputMode === null) el.setAttribute('inputmode', 'email');
         el.setAttribute('type', EMAIL_TYPE);
         // First, so a wrong address is still :invalid when the looks are compared.
-        syncEmailValidity();
-        // A rule we couldn't read or rewrite (one in a stylesheet from another
-        // origin) has stopped applying: the field looks different, or has set off
-        // towards a different look. It's Chrome's from now on.
-        if (lookOf(el) !== look || el.getAnimations().some((a) => !running.has(a))) {
+        if (!syncEmailValidity() || lookOf(el) !== look || el.getAnimations().some((a) => !running.has(a))) {
+          // A rule we couldn't read or rewrite (one in a stylesheet from another
+          // origin) has stopped applying, or native constraint validation disagrees.
           releaseEmail(true);
           if (tabbing) el.select();
           return;
         }
+        const val = rawValue(el);
         const saved = emailCarets.get(el);
-        const end = el.value.length;
+        const end = val.length;
         // A mouse press on the field is about to place the caret. Putting an old
         // selection back first would make the press land on selected text, and
         // Chrome keeps a selection that's pressed on.
         if (!(pressPath && pressPath.includes(el))) {
           if (tabbing) el.select();
-          else if (saved && saved.value === el.value) el.setSelectionRange(...saved.sel);
-          else if (saved || el.value !== el.defaultValue) el.setSelectionRange(end, end);
+          else if (saved && saved.value === val) el.setSelectionRange(...saved.sel);
+          else if (saved || val !== el.defaultValue) el.setSelectionRange(end, end);
         }
       }
 
       function stopEmail() {
-        const { el, type, inputMode, msg, pageValidity } = email;
+        const { el, type, inputMode, msg, pageValidity, pattern, loose, root } = email;
         email = null;
+        if (root !== document) root.removeEventListener('formdata', trimFormData, true);
+        // Unless the page changed it itself meanwhile.
+        if (loose !== null && el.getAttribute('pattern') === loose) el.setAttribute('pattern', pattern);
         if (typeof el.selectionStart === 'number') {
-          emailCarets.set(el, { value: el.value, sel: [el.selectionStart, el.selectionEnd, el.selectionDirection] });
+          emailCarets.set(el, { value: rawValue(el), sel: [el.selectionStart, el.selectionEnd, el.selectionDirection] });
         }
         // Only our own message: the page may have set one of its own since.
         if (!pageValidity && msg && el.validationMessage === msg) el.setCustomValidity('');
@@ -956,7 +1076,8 @@
       }
 
       // Whether the swap still stands. If the page has undone it, or put text in
-      // the field that Chrome stores differently, the field goes back to Chrome.
+      // the field that Chrome converts (non-ASCII / punycode), the field goes back
+      // to Chrome.
       function emailHolds() {
         const { el } = email;
         // Libraries that morph the DOM (Phoenix LiveView, Livewire) put a field's
@@ -965,33 +1086,51 @@
           releaseEmail(true);
           return false;
         }
-        if (!plainEmail(el.value)) {
+        if (!plainEmail(rawValue(el))) {
           releaseEmail(false);
           return false;
         }
-        syncEmailValidity();
+        if (!syncEmailValidity()) {
+          releaseEmail(false);
+          return false;
+        }
         return true;
       }
 
       // Asks a hidden real email input whether the value is a valid address. It
-      // gets the field's `multiple`, so comma-separated lists pass as they would.
+      // copies `multiple`, `required` and the page's `pattern`, so comma-separated
+      // lists and whitespace-only values validate as they would. Returns false if
+      // the field reports a pattern mismatch the email field wouldn't, which a
+      // custom message can't clear (swapPattern() keeps that from happening).
       function syncEmailValidity() {
-        if (!email || email.pageValidity) return;
+        if (!email) return true;
+        swapPattern();
+        if (email.pageValidity) return true;
         const { el } = email;
-        const key = (el.multiple ? 'm:' : ':') + el.value;
-        if (key === email.checked) return;
+        const raw = rawValue(el);
+        const pat = email.pattern;
+        const key = `${el.multiple ? 1 : 0}${el.required ? 1 : 0}:${pat ?? ''}:${raw}`;
+        if (key === email.checked) return true;
         email.checked = key;
         if (!emailCheck) {
           emailCheck = document.createElement('input');
           emailCheck.type = 'email';
         }
         emailCheck.multiple = el.multiple;
-        emailCheck.value = el.value;
-        const msg = emailCheck.validity.typeMismatch ? emailCheck.validationMessage : '';
+        emailCheck.required = el.required;
+        if (pat !== null) emailCheck.setAttribute('pattern', pat);
+        else emailCheck.removeAttribute('pattern');
+        emailCheck.value = raw;
+        if (pat !== null && el.validity.patternMismatch && !emailCheck.validity.patternMismatch) return false;
+        const need = emailCheck.validity.typeMismatch
+          || (emailCheck.validity.valueMissing && !el.validity.valueMissing)
+          || (emailCheck.validity.patternMismatch && !el.validity.patternMismatch);
+        const msg = need ? emailCheck.validationMessage : '';
         if (msg !== email.msg) {
           email.msg = msg;
           el.setCustomValidity(msg);
         }
+        return true;
       }
 
       // The document's stylesheets, and the field's shadow root's if it's in one.
@@ -1432,6 +1571,26 @@
       addEventListener('compositionend', () => {
         if (email) emailHolds();
       }, true);
+      // Submitting a form or building FormData while a swapped email field still
+      // has focus reads Chrome's raw text value; trim it the way Chrome would.
+      addEventListener('formdata', trimFormData, true);
+      function trimFormData(e) {
+        if (!email || !email.el.name || email.el.form !== e.target) return;
+        const raw = rawValue(email.el);
+        const clean = trimEmail(raw, email.el.multiple);
+        if (raw === clean) return;
+        const name = email.el.name;
+        const all = e.formData.getAll(name);
+        const idx = all.indexOf(raw);
+        if (idx === -1) return;
+        if (all.length === 1) {
+          e.formData.set(name, clean);
+        } else {
+          all[idx] = clean;
+          e.formData.delete(name);
+          for (const v of all) e.formData.append(name, v);
+        }
+      }
       addEventListener('focusout', () => queueMicrotask(evaluate), true);
       addEventListener('focus', (e) => e.target === window && evaluate());
       addEventListener('blur', (e) => e.target === window && setShown(false));
