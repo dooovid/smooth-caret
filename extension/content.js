@@ -793,6 +793,40 @@
     return /^[\x20-\x7e]*$/.test(text) && !/xn--/i.test(text);
   }
 
+  // A text field checks `pattern` against what's typed, spaces and all, and
+  // against the whole list when there are commas. An email field checks each
+  // trimmed address. So while the field is swapped its pattern allows spaces
+  // around each address. It's never stricter than the email field's check;
+  // where it's looser, syncEmailValidity() reports the email field's verdict.
+  function loosePattern(pattern, multiple) {
+    const valid = (p) => {
+      try {
+        new RegExp(`^(?:${p})$`, 'v');
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    // Chrome ignores a pattern that doesn't compile, on either type.
+    if (!valid(pattern)) return pattern;
+    const one = `\\s*(?:${pattern})\\s*`;
+    const loose = multiple ? `${one}(?:,${one})*` : one;
+    // Repeating a pattern with named groups doesn't compile. Allow anything
+    // then, and leave the verdict to the email check.
+    return valid(loose) ? loose : '[\\s\\S]*';
+  }
+
+  // Puts the loose pattern on the field, again if the page has changed it.
+  function swapPattern() {
+    const { el } = email;
+    const now = el.getAttribute('pattern');
+    if (now !== null && now === email.loose && el.multiple === email.looseMultiple) return;
+    if (now !== email.loose) email.pattern = now;
+    email.loose = email.pattern === null ? null : loosePattern(email.pattern, el.multiple);
+    email.looseMultiple = el.multiple;
+    if (email.loose !== null && email.loose !== now) el.setAttribute('pattern', email.loose);
+  }
+
   // Every computed style of el, as one string.
   function lookOf(el) {
     const cs = getComputedStyle(el);
@@ -819,7 +853,13 @@
       pageValidity: el.validity.customError,
       msg: '',
       checked: null,
+      pattern: el.getAttribute('pattern'), // the page's own
+      loose: null, // what's on the field in its place
+      looseMultiple: false,
+      // A form in a shadow root fires formdata where window can't hear it.
+      root: el.getRootNode(),
     };
+    if (email.root !== document) email.root.addEventListener('formdata', trimFormData, true);
     el.setAttribute(EMAIL_TAG, '');
     // Phones keep showing the keyboard with @ on it.
     if (email.inputMode === null) el.setAttribute('inputmode', 'email');
@@ -846,8 +886,11 @@
   }
 
   function stopEmail() {
-    const { el, type, inputMode, msg, pageValidity } = email;
+    const { el, type, inputMode, msg, pageValidity, pattern, loose, root } = email;
     email = null;
+    if (root !== document) root.removeEventListener('formdata', trimFormData, true);
+    // Unless the page changed it itself meanwhile.
+    if (loose !== null && el.getAttribute('pattern') === loose) el.setAttribute('pattern', pattern);
     if (typeof el.selectionStart === 'number') {
       emailCarets.set(el, { value: rawValue(el), sel: [el.selectionStart, el.selectionEnd, el.selectionDirection] });
     }
@@ -893,15 +936,17 @@
   }
 
   // Asks a hidden real email input whether the value is a valid address. It
-  // copies `multiple`, `required` and `pattern`, so comma-separated lists and
-  // whitespace-only values validate as they would. Returns false if the text
-  // field reports a native pattern mismatch that the trimmed email value
-  // wouldn't (which custom validity can't clear).
+  // copies `multiple`, `required` and the page's `pattern`, so comma-separated
+  // lists and whitespace-only values validate as they would. Returns false if
+  // the field reports a pattern mismatch the email field wouldn't, which a
+  // custom message can't clear (swapPattern() keeps that from happening).
   function syncEmailValidity() {
-    if (!email || email.pageValidity) return true;
+    if (!email) return true;
+    swapPattern();
+    if (email.pageValidity) return true;
     const { el } = email;
     const raw = rawValue(el);
-    const pat = el.getAttribute('pattern');
+    const pat = email.pattern;
     const key = `${el.multiple ? 1 : 0}${el.required ? 1 : 0}:${pat ?? ''}:${raw}`;
     if (key === email.checked) return true;
     email.checked = key;
@@ -1366,7 +1411,8 @@
   }, true);
   // Submitting a form or building FormData while a swapped email field still
   // has focus reads Chrome's raw text value; trim it the way Chrome would.
-  addEventListener('formdata', (e) => {
+  addEventListener('formdata', trimFormData, true);
+  function trimFormData(e) {
     if (!email || !email.el.name || email.el.form !== e.target) return;
     const raw = rawValue(email.el);
     const clean = trimEmail(raw, email.el.multiple);
@@ -1382,7 +1428,7 @@
       e.formData.delete(name);
       for (const v of all) e.formData.append(name, v);
     }
-  }, true);
+  }
   addEventListener('focusout', () => queueMicrotask(evaluate), true);
   addEventListener('focus', (e) => e.target === window && evaluate());
   addEventListener('blur', (e) => e.target === window && setShown(false));

@@ -593,19 +593,60 @@ And here.</textarea></div></div>
     away.focus();
     f.remove();
 
-    // A pattern attribute that rejects the raw trailing space even though the
-    // trimmed email matches: falls back cleanly to Chrome.
+    // A pattern that a trailing space would break on a text field. The email
+    // field trims first, so it still matches, and the caret stays.
     f = spare('');
-    f.pattern = '^[^ ]+$';
+    f.setAttribute('pattern', '[a-z]+@[a-z]+\\.[a-z]{2,}');
     f.value = 'me@example.com';
     f.focus();
     f.setSelectionRange(14, 14);
     type(' ');
-    check('pattern mismatch caused by trailing space falls back to Chrome',
-      f.value === 'me@example.com' && f.checkValidity() && plainEmail(f) && nativeCaret(f),
+    check('pattern: a trailing space keeps the smooth caret',
+      f.value === 'me@example.com' && f.checkValidity() && swapped(f) && __smoothCaretDebug.active === f && f.selectionStart === 15,
       [f.value, f.validationMessage, f.outerHTML]);
+    type('x');
+    check('pattern: a real mismatch is still reported',
+      !f.checkValidity() && swapped(f), [f.value, f.validationMessage]);
+    away.focus();
+    check('pattern: the page\'s pattern is back after blur',
+      f.getAttribute('pattern') === '[a-z]+@[a-z]+\\.[a-z]{2,}' && plainEmail(f), f.outerHTML);
+    f.remove();
+
+    // multiple + pattern: a text field checks the pattern against the whole
+    // list, an email field against each address.
+    f = spare('');
+    f.multiple = true;
+    f.setAttribute('pattern', '[a-z]+@[a-z]+\\.[a-z]+');
+    f.value = 'a@b.cd,e@f.gh';
+    f.focus();
+    check('multiple + pattern: swapped and valid',
+      swapped(f) && f.checkValidity(), [f.validationMessage, f.outerHTML]);
+    f.setSelectionRange(6, 6);
+    type(' ');
+    check('multiple + pattern: a space after an address keeps the caret',
+      swapped(f) && f.checkValidity() && f.value === 'a@b.cd,e@f.gh', [f.value, f.validationMessage]);
     away.focus();
     f.remove();
+
+    // A form in a shadow root: formdata doesn't reach window from there.
+    const host = document.createElement('div');
+    el.after(host);
+    const shadowForm = document.createElement('form');
+    host.attachShadow({ mode: 'open' }).append(shadowForm);
+    f = el.cloneNode();
+    f.removeAttribute('id');
+    f.className = '';
+    f.name = 'email';
+    f.value = 'me@example.com';
+    shadowForm.append(f);
+    f.focus();
+    f.setSelectionRange(14, 14);
+    type(' ');
+    check('FormData in a shadow root trims a trailing space',
+      swapped(f) && new FormData(shadowForm).get('email') === 'me@example.com',
+      new FormData(shadowForm).get('email'));
+    away.focus();
+    host.remove();
 
     // The field already had focus when the extension started looking: a page
     // that focuses its email field as it loads.
