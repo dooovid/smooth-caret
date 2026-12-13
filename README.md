@@ -6,9 +6,23 @@ A smooth, gliding text caret on every site. When you type, click or use the arro
 
 ## Install in Chrome
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/smooth-caret/hdghohaibiopphhalknjindnpghhhkkh)**
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/smooth-caret/hdghohaibiopphhalknjindnpghhhkkh)**. It updates itself from there.
 
-**Developer install:** download this repo (**Code → Download ZIP**, then unzip it). Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder. There's nothing to build.
+### Without the Web Store
+
+Every version is on the [Releases](https://github.com/dooovid/smooth-caret/releases) page as a zip.
+
+1. Download `smooth-caret-<version>.zip` from the [latest release](https://github.com/dooovid/smooth-caret/releases/latest) and unzip it. Keep the folder somewhere it can stay: Chrome loads the extension from it each time it starts.
+2. Open `chrome://extensions` (`edge://extensions` in Edge, `brave://extensions` in Brave) and turn on **Developer mode**, top right.
+3. Click **Load unpacked** and pick the unzipped folder.
+
+It won't update itself this way. For a new version, unzip it, move its files into the same folder, replacing the old ones, and press the reload arrow on the extension's card. Your settings stay. Loading it from a different folder makes Chrome treat it as a new extension, without them.
+
+### From source
+
+Clone this repo (or **Code → Download ZIP**), then do steps 2 and 3 above with the repo's `extension` folder. There's nothing to build.
+
+### Using it
 
 Pin it from the puzzle-piece menu. The popup has a field to try it in, and every change applies live in every tab:
 
