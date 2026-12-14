@@ -230,19 +230,20 @@
         'position-visibility:always', 'width:0', 'height:0',
         'max-width:none', 'max-height:none', 'margin:0', 'padding:0', 'border:0',
         'background:transparent', 'overflow:visible', 'pointer-events:none',
-        'z-index:2147483647', 'visibility:visible', 'opacity:1', 'transform:none',
+        'z-index:0', 'visibility:visible', 'opacity:1', 'transform:none',
         'filter:none', 'clip-path:none', 'contain:none',
       ].map((d) => d + '!important').join(';');
-      // The host is a popover, so it has a ::backdrop, and a page rule written as
-      // plain `::backdrop { … }` for its dialogs would paint it over the whole
-      // page for as long as the host is shown. Inline styles can't reach a
-      // pseudo-element; an !important rule from inside the shadow tree can, and it
-      // beats the page's.
+      // When the host is promoted to a popover (for fields inside a modal dialog,
+      // open popover or fullscreen element), it gets a ::backdrop, and a page rule
+      // written as plain `::backdrop { … }` for its dialogs would paint it over the
+      // whole page. Inline styles can't reach a pseudo-element; an !important rule
+      // from inside the shadow tree can, and it beats the page's.
       const SHADOW_CSS = `
         :host::backdrop { display: none !important; }
         .clip { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden;
                 opacity: 0; transition: opacity .12s ease; }
         .clip.on { opacity: 1; }
+        .clip.occluded { visibility: hidden; }
         .caret { position: absolute; left: 0; top: 0; width: 2px; height: 0;
                  border-radius: 1px; will-change: transform; }
       `;
@@ -263,9 +264,12 @@
       let host, clipEl, caretEl, mirrorEl, mirrorText, barEl, hideStyle, hideSheet, blinkAnim;
       let hostAt = null; // the host's rect on the last frame, see pinHost()
       let pinned = false;
+      let hostTopLayer = false;
+      let hostZ = 0;
       let active = null;
       let rafId = 0;
       let shown = false;
+      let occluded = false;
       let lastClip = '';
       let lastCaret = '';
       let lastMirrorCss = '';
@@ -280,13 +284,15 @@
 
       // ---------- overlay ----------
 
-      // One fixed, full-viewport host with a closed shadow root. It's a manual
-      // popover so it can be lifted into the top layer, above modal <dialog>s and
-      // fullscreen elements that no z-index can beat.
+      // One fixed host with a closed shadow root. Normally it stays out of the top
+      // layer at the focused field's root stacking-context z-index, so tooltips,
+      // hover cards, popovers and modals painted above the field naturally cover
+      // the caret too. When the field itself lives inside a top-layer element
+      // (modal <dialog>, open [popover], fullscreen), the host is promoted to a
+      // manual popover so it can paint above that top-layer container.
       function ensureBuilt() {
         if (!host) {
           host = document.createElement('smooth-caret-overlay');
-          host.setAttribute('popover', 'manual');
           host.style.cssText = HOST_CSS;
           const shadow = host.attachShadow({ mode: 'closed' });
           const sheet = new CSSStyleSheet();
@@ -332,15 +338,127 @@
         }
       }
 
-      // Top-layer order is "most recently shown wins", so re-show on every
-      // activation to stay above dialogs and popovers opened since.
-      function bumpTopLayer() {
-        if (typeof host.showPopover !== 'function') return;
+      function matchesSafe(el, sel) {
         try {
+          return el.matches(sel);
+        } catch {
+          return false;
+        }
+      }
+
+      function inTopLayer(el) {
+        for (let n = el; n; n = flatParent(n)) {
+          if (matchesSafe(n, ':modal') || matchesSafe(n, ':popover-open') || matchesSafe(n, ':fullscreen')) return true;
+        }
+        return false;
+      }
+
+      function createsStackingContext(cs) {
+        if (cs.position === 'fixed' || cs.position === 'sticky') return true;
+        if (cs.isolation === 'isolate' || num(cs.opacity) < 1 || cs.mixBlendMode !== 'normal') return true;
+        if (cs.transform !== 'none' || cs.filter !== 'none' || cs.perspective !== 'none' || cs.clipPath !== 'none') return true;
+        if (cs.scale && cs.scale !== 'none') return true;
+        if (cs.rotate && cs.rotate !== 'none') return true;
+        if (cs.translate && cs.translate !== 'none') return true;
+        if (cs.backdropFilter && cs.backdropFilter !== 'none') return true;
+        if (cs.maskImage && cs.maskImage !== 'none') return true;
+        if (cs.webkitMaskImage && cs.webkitMaskImage !== 'none') return true;
+        if (cs.offsetPath && cs.offsetPath !== 'none') return true;
+        if (cs.viewTransitionName && cs.viewTransitionName !== 'none') return true;
+        if (/\b(layout|paint|strict|content)\b/.test(cs.contain)) return true;
+        if (/\b(size|inline-size)\b/.test(cs.containerType || '')) return true;
+        if (cs.contentVisibility === 'auto' || cs.contentVisibility === 'hidden') return true;
+        if (cs.willChange !== 'auto'
+          && /\b(opacity|transform|scale|rotate|translate|filter|backdrop-filter|perspective|clip-path|mask|mask-image|mix-blend-mode|isolation|contain|offset-path)\b/.test(cs.willChange)) {
+          return true;
+        }
+        return false;
+      }
+
+      function isFlexOrGridParent(n) {
+        for (let p = flatParent(n); p; p = flatParent(p)) {
+          const d = getComputedStyle(p).display;
+          if (d === 'contents') continue;
+          return d === 'flex' || d === 'inline-flex' || d === 'grid' || d === 'inline-grid';
+        }
+        return false;
+      }
+
+      // The z-index of el's outermost stacking context inside the root stacking
+      // context (<html>), or 0 if el paints at level 0. Placing host at this
+      // z-index (after <body>) keeps it above el while letting any higher root
+      // stacking context (portaled tooltips, popovers, sticky headers, modals)
+      // paint over it naturally.
+      function rootZIndex(el) {
+        const chain = [];
+        const root = document.documentElement;
+        for (let n = el; n && n !== root; n = flatParent(n)) chain.push(n);
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const n = chain[i];
+          const cs = getComputedStyle(n);
+          if (cs.display === 'contents') continue;
+          if (cs.zIndex !== 'auto' && (cs.position !== 'static' || isFlexOrGridParent(n))) {
+            const z = parseInt(cs.zIndex, 10);
+            if (!Number.isNaN(z)) return z;
+          }
+          if (createsStackingContext(cs)) return 0;
+        }
+        return 0;
+      }
+
+      function documentNodeOf(el) {
+        let cur = el;
+        for (;;) {
+          const root = cur.getRootNode();
+          if (!root.host) return cur;
+          cur = root.host;
+        }
+      }
+
+      // Top-layer order is "most recently shown wins", so re-show on activation
+      // when the field is inside a top-layer element, and leave the top layer
+      // whenever the field is in the normal document layer.
+      function bumpTopLayer() {
+        if (typeof host.showPopover !== 'function') return false;
+        try {
+          if (!host.hasAttribute('popover')) host.setAttribute('popover', 'manual');
           if (host.matches(':popover-open')) host.hidePopover();
           host.showPopover();
+          return true;
         } catch {
           // Not supported here, or the host was detached. Plain z-index still works.
+          return false;
+        }
+      }
+
+      function syncLayer(el, forceBump) {
+        const top = inTopLayer(el);
+        if (top) {
+          if (!hostTopLayer || forceBump) hostTopLayer = bumpTopLayer();
+          if (hostZ !== 2147483647) {
+            hostZ = 2147483647;
+            host.style.setProperty('z-index', '2147483647', 'important');
+          }
+          return;
+        }
+        if (hostTopLayer || host.hasAttribute('popover')) {
+          try {
+            if (host.matches(':popover-open')) host.hidePopover();
+          } catch {
+            // Ignore if detached or unsupported.
+          }
+          host.removeAttribute('popover');
+          hostTopLayer = false;
+        }
+        const z = rootZIndex(el);
+        if (z !== hostZ) {
+          hostZ = z;
+          host.style.setProperty('z-index', String(z), 'important');
+        }
+        // Keep host after el in document order so equal z-index still paints above el.
+        const docEl = documentNodeOf(el);
+        if (docEl.getRootNode() === document && (host.compareDocumentPosition(docEl) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          document.documentElement.append(host);
         }
       }
 
@@ -366,12 +484,19 @@
         if (!pinned) return;
         pinned = false;
         host.style.cssText = HOST_CSS;
+        hostZ = 0;
       }
 
       function setShown(on) {
         if (on === shown || !clipEl) return;
         shown = on;
         clipEl.classList.toggle('on', on);
+      }
+
+      function setOccluded(on) {
+        if (on === occluded || !clipEl) return;
+        occluded = on;
+        clipEl.classList.toggle('occluded', on);
       }
 
       function place(l, t, w, h, x, y, cw, ch) {
@@ -528,11 +653,13 @@
           color,
           n: 0,
           clippers: clippers(el),
+          chain: rootChain(el),
           clipSelf: kind === 'field' || cs.overflowX !== 'visible' || cs.overflowY !== 'visible',
           pos: null,
           tgt: null,
         };
         unpinHost();
+        setOccluded(false);
         setHide(true);
         // Component styles inside a shadow tree can beat the document rule. Fall
         // back to an inline style, put back on blur.
@@ -542,7 +669,7 @@
         }
         caretEl.style.background = colorFor(active);
         lastClip = lastCaret = '';
-        bumpTopLayer();
+        syncLayer(el, true);
         loop();
         return true;
       }
@@ -629,6 +756,8 @@
         return {
           left: r.left,
           top: r.top,
+          right: r.right,
+          bottom: r.bottom,
           sx: scaleOf(r.width, el.offsetWidth),
           sy: scaleOf(r.height, el.offsetHeight),
           ...paddingBox(el, cs),
@@ -700,6 +829,126 @@
         r = Math.min(r, box.left + box.cw * box.sx + far);
         b = Math.min(b, box.top + box.ch * box.sy + far);
         return r > l && b > t ? { l, t, r, b } : null;
+      }
+
+      const REPLACED_OCCLUDERS = new Set(['img', 'svg', 'canvas', 'video', 'iframe', 'embed', 'object']);
+
+      function rootChain(el) {
+        const chain = [];
+        for (let cur = el; cur;) {
+          const root = cur.getRootNode();
+          chain.push([root, cur]);
+          cur = root.host || null;
+        }
+        chain.reverse();
+        return chain;
+      }
+
+      function isPaintOccluder(el) {
+        const cs = getComputedStyle(el);
+        const paints = alphaOf(cs.backgroundColor) >= 0.05
+          || cs.backgroundImage !== 'none'
+          || (cs.backdropFilter && cs.backdropFilter !== 'none')
+          || REPLACED_OCCLUDERS.has(el.localName)
+          || el.namespaceURI === 'http://www.w3.org/2000/svg';
+        if (!paints) return false;
+        let op = 1;
+        for (let n = el; n; n = flatParent(n)) {
+          const ncs = n === el ? cs : getComputedStyle(n);
+          if (ncs.visibility !== 'visible') return false;
+          op *= num(ncs.opacity);
+          if (op < 0.05) return false;
+        }
+        return true;
+      }
+
+      function visibleYOf(el) {
+        const r = el.getBoundingClientRect();
+        let t = r.top;
+        let b = r.bottom;
+        for (const a of clippers(el)) {
+          const ar = a.getBoundingClientRect();
+          t = Math.max(t, ar.top);
+          b = Math.min(b, ar.bottom);
+        }
+        return b > t ? { t, b } : null;
+      }
+
+      // Finds visible occluders painted in front of the field at viewport point
+      // (x, y) that our host's own stacking layer can't sit behind (same stacking
+      // context, same z-index, sticky headers, overlays inside the same modal).
+      // Overlays already above host via Layer 1 (higher root z-index or top layer)
+      // are skipped so the browser composites them natively (preserving rounded
+      // corners, shadows and backdrop-filter blur).
+      function occluderAt(chain, x, y) {
+        let top = Infinity;
+        let bot = -Infinity;
+        for (const [root, target] of chain) {
+          if (typeof root.elementsFromPoint !== 'function') return null;
+          // Nearly always the field itself is on top. The single-element hit test
+          // stops at the first hit, so check that before listing everything here.
+          const first = root.elementFromPoint(x, y);
+          if (!first) break;
+          if (first === target || target.contains(first) || first.contains(target)) continue;
+          const hits = root.elementsFromPoint(x, y);
+          let reached = false;
+          for (const hit of hits) {
+            if (hit === target || target.contains(hit) || hit.contains(target)) {
+              reached = true;
+              break;
+            }
+            if (hit.getRootNode() !== root) break;
+            if (!hostTopLayer && (inTopLayer(hit) || rootZIndex(hit) > hostZ)) continue;
+            if (!isPaintOccluder(hit)) continue;
+            const yr = visibleYOf(hit);
+            if (yr) {
+              top = Math.min(top, yr.t);
+              bot = Math.max(bot, yr.b);
+            }
+          }
+          if (top < bot) return { t: top, b: bot };
+          if (!reached) break;
+        }
+        return null;
+      }
+
+      // Clips the caret vertically against same-layer occluders at its position, or
+      // returns null if the entire caret is covered.
+      function clipOcclusion(st, box, clip, vx, vy, w, ch) {
+        const cx = vx + w / 2;
+        const top = Math.max(vy, clip.t);
+        const bot = Math.min(vy + ch, clip.b);
+        if (bot <= top || vx + w <= clip.l || vx >= clip.r) return clip;
+        // Clamp the probe horizontally inside the field when the caret sits on a
+        // zero-padding edge (clipBox allows `ex` px of horizontal slack).
+        let px = cx;
+        const ex = settings.width + 1;
+        if (px < box.left + 0.5 && px >= box.left - ex) px = Math.min(box.left + 0.5, box.right - 0.5);
+        else if (px > box.right - 0.5 && px <= box.right + ex) px = Math.max(box.right - 0.5, box.left + 0.5);
+        if (px < 0 || px >= innerWidth) return clip;
+        const vTop = Math.max(top, 0);
+        const vBot = Math.min(bot, innerHeight);
+        if (vBot - vTop < 1) return clip;
+
+        const yTop = Math.min(vTop + 1, (vTop + vBot) / 2);
+        const yBot = Math.max(vBot - 1, (vTop + vBot) / 2);
+        const topOcc = occluderAt(st.chain, px, yTop);
+        const botOcc = yBot > yTop ? occluderAt(st.chain, px, yBot) : topOcc;
+        if (!topOcc && !botOcc) return clip;
+
+        let t = clip.t;
+        let b = clip.b;
+        if (topOcc && botOcc) {
+          if (topOcc.b >= botOcc.t) return null;
+          t = Math.max(t, topOcc.b);
+          b = Math.min(b, botOcc.t);
+          if (b - t < 1 || occluderAt(st.chain, px, (t + b) / 2)) return null;
+        } else if (topOcc) {
+          t = Math.max(t, topOcc.b);
+        } else {
+          b = Math.min(b, botOcc.t);
+        }
+        return b > t ? { l: clip.l, t, r: clip.r, b } : null;
       }
 
       function firstRect(rects) {
@@ -1271,7 +1520,11 @@
           const dt = st.t ? Math.min(0.1, (now - st.t) / 1000) : 0;
           st.t = now;
           st.n++;
-          if (st.n % 30 === 0) st.clippers = clippers(st.el);
+          if (st.n % 30 === 0) {
+            st.clippers = clippers(st.el);
+            st.chain = rootChain(st.el);
+            syncLayer(st.el, false);
+          }
 
           const box = readBox(st.el, st.cs);
           const target = st.kind === 'field' ? fieldTarget(st, box) : editableTarget(st, box);
@@ -1288,14 +1541,21 @@
           const w = settings.width;
           const vx = box.left + box.sx * (box.cl + st.pos.x - box.sl) - w / 2;
           const vy = box.top + box.sy * (box.ct + st.pos.y - box.st);
-          const l = snap(clip.l);
-          const t = snap(clip.t);
+          const ch = st.pos.h * box.sy;
           // Everything is drawn relative to the anchored host. While only the page
           // or a scroll container moves, these numbers stay the same, so nothing
           // gets rewritten and Chrome's scrolling carries the caret by itself.
           const hr = host.getBoundingClientRect();
           hostAt = hr;
-          place(l - hr.left, t - hr.top, snap(clip.r) - l, snap(clip.b) - t, snap(vx) - l, snap(vy) - t, w, snap(st.pos.h * box.sy));
+          const visClip = clipOcclusion(st, box, clip, vx, vy, w, ch);
+          if (!visClip) {
+            setOccluded(true);
+            return;
+          }
+          setOccluded(false);
+          const l = snap(visClip.l);
+          const t = snap(visClip.t);
+          place(l - hr.left, t - hr.top, snap(visClip.r) - l, snap(visClip.b) - t, snap(vx) - l, snap(vy) - t, w, snap(ch));
           if (settings.rainbow && settings.colorMode === 'custom') caretEl.style.background = rainbowColor();
           setShown(true);
         } catch (err) {
@@ -1668,6 +1928,16 @@
           // The drawn caret's rect in viewport coordinates.
           caretRect() {
             return caretEl && caretEl.getBoundingClientRect();
+          },
+          // The clip box's rect in viewport coordinates.
+          clipRect() {
+            return clipEl && clipEl.getBoundingClientRect();
+          },
+          occluded() {
+            return occluded;
+          },
+          layer() {
+            return { topLayer: hostTopLayer, zIndex: hostZ };
           },
           // The drawn caret's color.
           caretColor() {

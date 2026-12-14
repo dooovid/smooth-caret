@@ -701,14 +701,20 @@ And here.</textarea></div></div>
     const plain = document.getElementById('plain');
     plain.scrollIntoView({ block: 'center' });
 
-    // A rule for every ::backdrop, written for the page's own dialogs. The
-    // overlay is a popover, so it has one too, and it used to cover the page.
+    // A rule for every ::backdrop, written for the page's own dialogs. When
+    // the overlay is promoted to a popover (inside a modal dialog), it has one
+    // too, and it used to cover the page.
     const style = document.createElement('style');
     style.textContent = '::backdrop { background: rgb(255 0 0 / .4) !important; display: block !important; }';
     document.head.append(style);
-    plain.focus();
+    const dlg = document.getElementById('dlg');
+    const dlgInput = document.getElementById('dlg-input');
+    dlg.showModal();
+    dlgInput.focus();
     const backdrop = getComputedStyle(document.querySelector('smooth-caret-overlay'), '::backdrop').display;
     check("the page's ::backdrop rule doesn't show the overlay's backdrop", backdrop === 'none', backdrop);
+    dlg.close();
+    plain.focus();
     style.remove();
 
     // A field that stops saying where its caret is after it has focus. It used
@@ -784,6 +790,162 @@ And here.</textarea></div></div>
     check('still stays out of other editors that hide their caret', __smoothCaretDebug.active !== el, __smoothCaretDebug.active);
     away.focus();
     claudeCaret.setAttribute('data-caret', '');
+    return { passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok) };
+  };
+
+  // Stacking order and occlusion: the overlay matches the field's stacking
+  // layer so higher z-index / top-layer overlays naturally paint over it, and
+  // clips or hides the caret behind same-layer occluders.
+  window.runOverlayChecks = () => {
+    const results = [];
+    const check = (name, ok, detail) => results.push(ok ? { name, ok } : { name, ok, detail });
+    const saved = __smoothCaretDebug.set({ duration: 0 });
+    const plain = document.getElementById('plain');
+    const overlay = () => document.querySelector('smooth-caret-overlay');
+    plain.scrollIntoView({ block: 'center' });
+    plain.focus();
+    plain.setSelectionRange(5, 5);
+    __smoothCaretDebug.tick();
+
+    check('normal field stays out of top layer at z-index 0',
+      !__smoothCaretDebug.layer().topLayer && __smoothCaretDebug.layer().zIndex === 0 && !overlay().hasAttribute('popover'),
+      __smoothCaretDebug.layer());
+
+    // Stacking context z-index matching: z-index: 10, isolation trapping 999,
+    // and non-stacking position: relative letting inner z-index: 12 through.
+    const makeStacked = (outerCss, innerCss) => {
+      const outer = document.createElement('div');
+      outer.style.cssText = outerCss;
+      const inner = document.createElement('div');
+      inner.style.cssText = innerCss;
+      const inp = document.createElement('input');
+      inp.value = 'stacked';
+      inner.append(inp);
+      outer.append(inner);
+      document.body.append(outer);
+      inp.scrollIntoView({ block: 'center' });
+      inp.focus();
+      __smoothCaretDebug.tick();
+      const layer = __smoothCaretDebug.layer();
+      outer.remove();
+      return layer;
+    };
+    const l10 = makeStacked('position:relative;z-index:10', '');
+    check('field inside z-index 10 stacking context gets z-index 10', !l10.topLayer && l10.zIndex === 10, l10);
+    const lIso = makeStacked('isolation:isolate', 'position:relative;z-index:999');
+    check('isolation:isolate traps inner z-index at level 0', !lIso.topLayer && lIso.zIndex === 0, lIso);
+    const lPass = makeStacked('position:relative', 'position:relative;z-index:12');
+    check('position:relative with z-index:auto lets inner z-index 12 through', !lPass.topLayer && lPass.zIndex === 12, lPass);
+
+    // Modal dialog promotes overlay to top layer, and leaving restores normal layer.
+    const dlg = document.getElementById('dlg');
+    const dlgInput = document.getElementById('dlg-input');
+    dlg.showModal();
+    dlgInput.focus();
+    dlgInput.setSelectionRange(3, 3);
+    __smoothCaretDebug.tick();
+    check('field inside modal dialog enters top layer',
+      __smoothCaretDebug.layer().topLayer && overlay().matches(':popover-open'),
+      __smoothCaretDebug.layer());
+
+    // An overlay inside the same modal dialog covering the caret hides it.
+    const dlgCr = __smoothCaretDebug.caretRect();
+    const dlgTip = document.createElement('div');
+    dlgTip.style.cssText = `position:fixed;left:${dlgCr.left - 20}px;top:${dlgCr.top - 10}px;width:80px;height:${dlgCr.height + 20}px;background:#222;`;
+    dlg.append(dlgTip);
+    __smoothCaretDebug.tick();
+    check('overlay inside modal dialog occludes the caret', __smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+    dlgTip.remove();
+    __smoothCaretDebug.tick();
+    check('caret returns after modal overlay leaves', !__smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+    dlg.close();
+
+    plain.scrollIntoView({ block: 'center' });
+    plain.focus();
+    plain.setSelectionRange(5, 5);
+    __smoothCaretDebug.tick();
+    check('leaving modal dialog leaves top layer',
+      !__smoothCaretDebug.layer().topLayer && !overlay().hasAttribute('popover'),
+      __smoothCaretDebug.layer());
+
+    // Same-layer occluders: full, partial top, partial bottom, transparent, opacity 0, higher z-index.
+    const cr = __smoothCaretDebug.caretRect();
+    const midY = cr.top + cr.height / 2;
+    const cover = document.createElement('div');
+    cover.innerHTML = '<span>Opus 5.5</span>';
+    document.body.append(cover);
+
+    // Full cover at z-index 0 (same layer as host).
+    cover.style.cssText = `position:fixed;z-index:0;left:${cr.left - 30}px;top:${cr.top - 10}px;width:100px;height:${cr.height + 20}px;background:#161618;color:#fff;`;
+    __smoothCaretDebug.tick();
+    check('same-layer hover card fully covering caret hides it', __smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+
+    // Partial top cover (covers top half down to midY).
+    cover.style.cssText = `position:fixed;z-index:0;left:${cr.left - 30}px;top:${cr.top - 40}px;width:100px;height:${midY - (cr.top - 40)}px;background:#161618;`;
+    __smoothCaretDebug.tick();
+    const topClip = __smoothCaretDebug.clipRect();
+    check('partial top cover trims clip top to card bottom',
+      !__smoothCaretDebug.occluded() && Math.abs(topClip.top - midY) <= 1.5,
+      { occluded: __smoothCaretDebug.occluded(), topClipTop: topClip.top, midY });
+
+    // Partial bottom cover (covers from midY downward).
+    cover.style.cssText = `position:fixed;z-index:0;left:${cr.left - 30}px;top:${midY}px;width:100px;height:60px;background:#161618;`;
+    __smoothCaretDebug.tick();
+    const botClip = __smoothCaretDebug.clipRect();
+    check('partial bottom cover trims clip bottom to card top',
+      !__smoothCaretDebug.occluded() && Math.abs(botClip.bottom - midY) <= 1.5,
+      { occluded: __smoothCaretDebug.occluded(), botClipBottom: botClip.bottom, midY });
+
+    // Transparent overlay does not falsely occlude.
+    cover.style.cssText = `position:fixed;z-index:0;left:${cr.left - 30}px;top:${cr.top - 10}px;width:100px;height:${cr.height + 20}px;background:transparent;`;
+    __smoothCaretDebug.tick();
+    check('transparent overlay does not falsely hide caret', !__smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+
+    // Fading-out (opacity: 0) ancestor with opaque child does not occlude.
+    cover.style.cssText = `position:fixed;z-index:0;left:${cr.left - 30}px;top:${cr.top - 10}px;width:100px;height:${cr.height + 20}px;opacity:0;`;
+    cover.firstElementChild.style.cssText = 'display:block;width:100%;height:100%;background:#161618;';
+    __smoothCaretDebug.tick();
+    check('opacity:0 container does not hide caret', !__smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+
+    // Higher root z-index overlay (z-index: 50 > host z-index 0) is handled
+    // natively by the browser's stacking order rather than artificially hidden.
+    cover.style.cssText = `position:fixed;z-index:50;left:${cr.left - 30}px;top:${cr.top - 10}px;width:100px;height:${cr.height + 20}px;background:rgba(20,20,20,0.85);`;
+    __smoothCaretDebug.tick();
+    check('higher z-index overlay defers to native browser compositing',
+      !__smoothCaretDebug.occluded() && __smoothCaretDebug.layer().zIndex < 50,
+      { occluded: __smoothCaretDebug.occluded(), layer: __smoothCaretDebug.layer() });
+    cover.remove();
+
+    // Closed shadow DOM input is not falsely occluded by its shadow host, and
+    // IS occluded by an external same-layer card.
+    const sh = document.getElementById('shadow-host');
+    sh.scrollIntoView({ block: 'center' });
+    sh.input.focus();
+    sh.input.setSelectionRange(3, 3);
+    __smoothCaretDebug.tick();
+    check('closed shadow DOM input is not occluded by its own host', !__smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+    const shCr = __smoothCaretDebug.caretRect();
+    const shCover = document.createElement('div');
+    shCover.style.cssText = `position:fixed;z-index:0;left:${shCr.left - 20}px;top:${shCr.top - 10}px;width:80px;height:${shCr.height + 20}px;background:#161618;`;
+    document.body.append(shCover);
+    __smoothCaretDebug.tick();
+    check('closed shadow DOM input is occluded by same-layer card', __smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+    shCover.remove();
+
+    // Highlighted inline span inside contenteditable does not occlude the caret.
+    const ce = document.getElementById('ce');
+    const mark = document.createElement('span');
+    mark.style.background = 'yellow';
+    mark.textContent = 'highlighted';
+    ce.querySelector('p').append(mark);
+    ce.scrollIntoView({ block: 'center' });
+    ce.focus();
+    getSelection().collapse(mark.firstChild, 4);
+    __smoothCaretDebug.tick();
+    check('highlighted span inside contenteditable does not occlude caret', !__smoothCaretDebug.occluded(), __smoothCaretDebug.occluded());
+    mark.remove();
+
+    __smoothCaretDebug.set(saved);
     return { passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok) };
   };
 </script>
