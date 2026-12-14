@@ -885,10 +885,14 @@
         let bot = -Infinity;
         for (const [root, target] of chain) {
           if (typeof root.elementsFromPoint !== 'function') return null;
+          // Nearly always the field itself is on top. The single-element hit test
+          // stops at the first hit, so check that before listing everything here.
+          const first = root.elementFromPoint(x, y);
+          if (!first) break;
+          if (first === target || target.contains(first) || first.contains(target)) continue;
           const hits = root.elementsFromPoint(x, y);
           let reached = false;
           for (const hit of hits) {
-            if (hit === host) continue;
             if (hit === target || target.contains(hit) || hit.contains(target)) {
               reached = true;
               break;
