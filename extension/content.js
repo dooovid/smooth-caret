@@ -2162,6 +2162,7 @@
       const vx = box.left + box.sx * (box.cl + st.pos.x - box.sl) - w / 2;
       const vy = box.top + box.sy * (box.ct + st.pos.y - box.st);
       const ch = st.pos.h * box.sy;
+      st.drawn = { y: vy, h: ch };
       // Everything is drawn relative to the anchored host. While only the page
       // or a scroll container moves, these numbers stay the same, so nothing
       // gets rewritten and Chrome's scrolling carries the caret by itself.
@@ -2409,7 +2410,11 @@
     if (!active) return;
     const mac = /Mac/.test(navigator.platform);
     const end = e.key === 'End' || (mac && e.metaKey && e.key === 'ArrowRight') || (mac && e.ctrlKey && e.key === 'e');
-    active.hint = end ? 'end' : null;
+    // Up and Down keep the caret on the line they move to, even where that
+    // line ends in a soft wrap: aim one line above or below the caret.
+    const dir = e.metaKey || e.altKey || e.shiftKey ? 0 : e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    const d = active.drawn;
+    active.hint = end ? 'end' : dir && d ? { y: d.y + d.h / 2 + dir * d.h } : null;
   }, true);
   const pointerHint = (e) => {
     if (active && (e.type === 'pointerdown' || e.buttons) && e.composedPath().includes(active.el)) {
