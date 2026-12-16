@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smooth Caret RTL test</title>
+<script>
+  // Run content.js as a plain page script: test hooks on, chrome.* stubbed.
+  window.__SMOOTHCARET_TEST__ = true;
+  const closedRoots = new WeakMap();
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (init) {
+    const root = attach.call(this, init);
+    closedRoots.set(this, root);
+    return root;
+  };
+  window.chrome = {
+    dom: { openOrClosedShadowRoot: (el) => closedRoots.get(el) || el.shadowRoot },
+    storage: {
+      local: { get: (defaults, cb) => cb({ ...defaults }), set() {} },
+      onChanged: { addListener() {} },
+    },
+  };
+</script>
+<script>
+  document.write(`<script src="../../extension/page.js?${Date.now()}"><\/script>`);
+  document.write(`<script src="../../extension/content.js?${Date.now()}"><\/script>`);
+</script>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 24px; background: #f4f5f7; font: 14px/1.4 system-ui, sans-serif; color: #1d2330; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { margin: 0 0 16px; color: #556; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .case { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 2px #0001; min-width: 0; }
+  .case > b { display: block; font-size: 12px; color: #667; margin-bottom: 8px; font-weight: 600; }
+  /* Black text on white, so the checks can find Chrome's own (red) caret in a screenshot. */
+  input, textarea, [contenteditable] { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #ccd;
+    border-radius: 6px; background: #fff; color: #000; font: 17px Arial, sans-serif; outline: none; }
+  textarea { height: 120px; line-height: 1.5; resize: vertical; }
+  [contenteditable] { min-height: 70px; line-height: 1.5; }
+  .showing-native :is(input, textarea, [contenteditable]) { caret-color: red; }
+  #in-rtl-left { text-align: left; }
+  #in-indent { text-indent: 24px; padding-right: 30px; }
+</style>
+</head>
+<body>
+<h1>Smooth Caret RTL test</h1>
+<p class="note">Right-to-left and mixed-direction text, in fields that say <code>dir="rtl"</code> and in ones that don't (most sites
+  don't, so Hebrew typed into a plain search box is laid out right to left inside a left-to-right field).
+  <label><input type="checkbox" id="native" style="width:auto"> Show native caret in red (to compare)</label>
+  <code>node dev/test/check-rtl.mjs</code> checks every caret position against a screenshot of Chrome's own caret.</p>
+<div class="grid">
+  <div class="case"><b>Hebrew, dir=rtl</b><input id="in-rtl" dir="rtl" value="שלום עולם, מה שלומך היום"></div>
+  <div class="case"><b>Hebrew in a plain (ltr) input</b><input id="in-ltr-he" value="שלום עולם, מה שלומך היום"></div>
+  <div class="case"><b>Arabic, dir=auto</b><input id="in-auto-ar" dir="auto" value="مرحبا بالعالم، كيف حالك اليوم"></div>
+  <div class="case"><b>Arabic in a plain (ltr) input</b><input id="in-ltr-ar" value="مرحبا بالعالم كيف حالك"></div>
+  <div class="case"><b>English with Hebrew, ltr</b><input id="in-mix-ltr" value="Hello שלום עולם world 123"></div>
+  <div class="case"><b>Hebrew with English and numbers, rtl</b><input id="in-mix-rtl" dir="rtl" value="שלום hello world עולם 2024 טוב"></div>
+  <div class="case"><b>English typed into an rtl field</b><input id="in-rtl-en" dir="rtl" value="just english here"></div>
+  <div class="case"><b>Hebrew, rtl, text-align: left</b><input id="in-rtl-left" dir="rtl" value="שלום עולם"></div>
+  <div class="case"><b>Hebrew, rtl, text-indent and uneven padding</b><input id="in-indent" dir="rtl" value="שלום עולם ומה נשמע"></div>
+  <div class="case"><b>Long Hebrew, rtl, scrolls sideways</b>
+    <input id="in-long" dir="rtl" value="זהו טקסט ארוך מאוד בעברית שלא נכנס בשדה ולכן השדה צריך לגלול הצידה כשהסמן זז לאורכו עד הסוף"></div>
+  <div class="case"><b>Long Hebrew in a plain (ltr) input, scrolls sideways</b>
+    <input id="in-long-ltr" value="זהו טקסט ארוך מאוד בעברית שלא נכנס בשדה ולכן השדה צריך לגלול הצידה כשהסמן זז לאורכו עד הסוף"></div>
+  <div class="case"><b>Textarea, Hebrew, dir=rtl, wraps</b>
+<textarea id="ta-rtl" dir="rtl">זוהי פסקה בעברית שארוכה מספיק כדי לעבור לשורה הבאה בתיבה צרה.
+שורה שנייה עם English באמצע ו-123 מספרים.</textarea></div>
+  <div class="case"><b>Textarea, Arabic in a plain (ltr) textarea, wraps</b>
+<textarea id="ta-ltr-ar">هذه فقرة باللغة العربية طويلة بما يكفي لتلتف إلى السطر التالي في مربع ضيق.
+سطر ثان مع English في المنتصف.</textarea></div>
+  <div class="case"><b>Textarea, Hebrew in a plain (ltr) textarea, one line</b>
+<textarea id="ta-ltr-he">שלום עולם</textarea></div>
+  <div class="case"><b>Textarea, Hebrew in a plain (ltr) textarea, two short lines</b>
+<textarea id="ta-ltr-he2">שלום עולם
+מה נשמע</textarea></div>
+  <div class="case"><b>Textarea, long Hebrew in a plain (ltr) textarea, wraps</b>
+<textarea id="ta-ltr-he-wrap">זוהי פסקה בעברית שארוכה מספיק כדי לעבור לשורה הבאה בתיבה צרה ועוד קצת טקסט</textarea></div>
+  <div class="case"><b>Textarea, dir=auto, English then Hebrew lines</b>
+<textarea id="ta-auto" dir="auto">An English first line sets the direction.
+שורה בעברית בתוך תיבה משמאל לימין.</textarea></div>
+  <div class="case"><b>contenteditable, dir=rtl</b><div id="ce-rtl" contenteditable="true" dir="rtl">שלום <b>עולם</b> עם English ו-42 מספרים.</div></div>
+  <div class="case"><b>contenteditable, ltr, with Hebrew</b><div id="ce-ltr" contenteditable="true">Hello <i>שלום עולם</i> and back to English.</div></div>
+</div>
+<script>
+  document.getElementById('native').onchange = (e) => {
+    document.body.classList.toggle('showing-native', e.target.checked);
+    __smoothCaretDebug.keepNative(e.target.checked);
+  };
+</script>
+</body>
+</html>
