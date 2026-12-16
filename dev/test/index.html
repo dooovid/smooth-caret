@@ -304,6 +304,17 @@ And here.</textarea></div></div>
       // the caret there anyway.
       const hit = (x, y) => { const h = (root || document).elementFromPoint(x, y); return h === el || h === el.getRootNode().host; };
       if (!probes.every((y) => visibleAt(el, p.x, y) && hit(p.x, y))) { skipped++; continue; }
+      // Spaces at the end of a wrapped line hang past the field's edge, and
+      // Chrome holds its caret at the edge there. caretPositionFromPoint
+      // only knows the spaces, so a miss there isn't one; check-rtl.mjs
+      // checks those against Chrome's drawn caret instead.
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const sx = r.width / el.offsetWidth;
+      const edgeL = r.left + (el.clientLeft + parseFloat(cs.paddingLeft)) * sx;
+      const edgeR = r.left + (el.clientLeft + el.clientWidth - parseFloat(cs.paddingRight)) * sx;
+      const hanging = el.localName === 'textarea' && /\s/.test((el.value[k - 1] || '') + (el.value[k] || ''))
+        && (p.x < edgeL + 1.5 || p.x > edgeR - 1.5);
       tested++;
       for (const y of probes) {
         const cp = document.caretPositionFromPoint(p.x, y, root ? { shadowRoots: [root] } : undefined);
@@ -313,9 +324,12 @@ And here.</textarea></div></div>
         // At a soft wrap Chrome may report either side of the same offset.
         const off = (c) => Math.max(Math.abs(nr.left - c.x), Math.abs(nr.top - c.y), Math.abs(nr.height - c.h));
         const err = nr && nr.height ? Math.min(off(p), p.up ? off(p.up) : Infinity) : 0;
-        worst = Math.max(worst, err);
+        if (!hanging) worst = Math.max(worst, err);
         if (got !== k || err > 0.5) {
-          fails.push({ k, y: Math.round(y - p.y), got, err: +err.toFixed(2), around: JSON.stringify(el.value.slice(Math.max(0, k - 3), k + 3)) });
+          if (hanging) {
+            tested--;
+            skipped++;
+          } else fails.push({ k, y: Math.round(y - p.y), got, err: +err.toFixed(2), around: JSON.stringify(el.value.slice(Math.max(0, k - 3), k + 3)) });
           break;
         }
       }

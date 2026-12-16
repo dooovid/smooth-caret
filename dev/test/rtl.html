@@ -114,6 +114,17 @@
   <div class="case"><b>Password with Hebrew, rtl (the dots are neutral)</b><input id="t-password-rtl" type="password" dir="rtl" value="שלום abc"></div>
   <div class="case"><b>contenteditable, rtl, brackets</b><div id="ce-brackets" contenteditable="true" dir="rtl">שלום (abc שלום) abc [x]</div></div>
 </div>
+<h2>Spaces at a soft wrap</h2>
+<div class="grid">
+  <div class="case"><b>Spaces at the end of a wrapped Hebrew line, ltr textarea</b><textarea id="w-trailing-wrap">שלום עולם מה שלומך היום חבר יקר שלי ומה עוד        abc def ghi jkl mno pqr</textarea></div>
+  <div class="case"><b>Spaces at the end of a wrapped Latin line, rtl textarea</b><textarea id="w-trailing-wrap-rtl" dir="rtl">abc def ghi jkl mno pqr stu vwx yz abc def        שלום עולם מה נשמע</textarea></div>
+  <div class="case"><b>Run of spaces past the edge, ltr textarea</b><textarea id="w-hang-latin">abc def ghi                                                                      xyz</textarea></div>
+  <div class="case"><b>Run of spaces past the edge, rtl textarea</b><textarea id="w-hang-he-rtl" dir="rtl">שלום עולם                                                                      סוף</textarea></div>
+  <div class="case"><b>Run of spaces past the edge, text-align: center</b><textarea id="w-hang-center" style="text-align:center">abc def ghi                                                                      xyz</textarea></div>
+  <div class="case"><b>Run of spaces past the edge, text-align: right</b><textarea id="w-hang-right" style="text-align:right">abc def ghi                                                                      xyz</textarea></div>
+  <div class="case"><b>Run of spaces before a newline, rtl textarea</b><textarea id="w-hang-end-nl" dir="rtl">שלום                                                                      
+abc                                                                      </textarea></div>
+</div>
 <script>
   document.getElementById('native').onchange = (e) => {
     document.body.classList.toggle('showing-native', e.target.checked);

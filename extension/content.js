@@ -1578,6 +1578,16 @@
         if (ux != null) caret.up.x = padL + ux - m.left;
       }
     }
+    // Spaces at the end of a wrapped line hang past its edge, and so do
+    // spaces before a line break, but Chrome keeps the caret in the line box,
+    // against that edge (blink's caret_rect.cc).
+    if (!isInput && textareaWhiteSpace(cs) === 'pre-wrap' && (isSpace(value, k - 1) || isSpace(value, k))) {
+      const inside = (c) => {
+        c.x = padL + Math.max(0, Math.min(width - 1, c.x - padL));
+      };
+      inside(caret);
+      if (caret.up) inside(caret.up);
+    }
     return caret;
   }
 
@@ -1870,11 +1880,37 @@
   // DOM is never touched; editors watch it closely.
   function rangeCaret(range) {
     const r = firstRect(range.getClientRects());
-    if (r) return { x: editableBidiX(range, r) ?? r.left, y: r.top, h: r.height };
+    const hangs = r && hangingBlock(range);
+    if (r) {
+      let x = editableBidiX(range, r) ?? r.left;
+      if (hangs) {
+        const b = hangs.getBoundingClientRect();
+        x = Math.max(b.left, Math.min(b.right - 1, x));
+      }
+      return { x, y: r.top, h: r.height };
+    }
     const node = range.startContainer;
     const off = range.startOffset;
     if (node.nodeType === Node.TEXT_NODE) return charEdge(node, off) || blockStart(node);
     return edgeOf(node.childNodes[off], false) || edgeOf(node.childNodes[off - 1], true) || blockStart(node);
+  }
+
+  // Spaces that wrap but aren't collapsed (pre-wrap) hang past the end of
+  // their line, and a range's rect with them, but Chrome keeps the caret
+  // inside the block's box (blink's caret_rect.cc). The block, when the caret
+  // is next to such a space; null otherwise.
+  function hangingBlock(range) {
+    const node = range.startContainer;
+    if (node.nodeType !== Node.TEXT_NODE) return null;
+    const off = range.startOffset;
+    if (!isSpace(node.data, off - 1) && !isSpace(node.data, off)) return null;
+    let block = node.parentElement;
+    while (block && block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+    if (!block) return null;
+    const cs = getComputedStyle(block);
+    const hangs = /pre-wrap/.test(cs.whiteSpace)
+      || (cs.getPropertyValue('white-space-collapse') === 'preserve' && cs.getPropertyValue('text-wrap-mode') === 'wrap');
+    return hangs ? block : null;
   }
 
   // Where right-to-left text meets left-to-right text, a collapsed range has a
