@@ -1558,15 +1558,17 @@
             st.cache = null;
           }
         }
-        if (!st.cache || value !== st.value || k !== st.k || tw !== st.tw || ch !== st.ch) {
+        const typed = st.hint === 'typed';
+        if (!st.cache || value !== st.value || k !== st.k || tw !== st.tw || ch !== st.ch || typed !== st.typed) {
+          st.typed = typed;
           st.value = value;
           st.k = k;
           st.tw = tw;
           st.ch = ch;
-          st.cache = layoutField(st.el, st.cs, value, k, box, tw);
+          st.cache = layoutField(st.el, st.cs, value, k, box, tw, typed);
         }
         const t = st.cache;
-        if (!t || !t.up || !st.hint) return t;
+        if (!t || !t.up || !st.hint || typed) return t;
         // At a soft wrap the end of one line and the start of the next are the
         // same offset. Chrome shows the end of the upper line after End/Cmd+Right
         // or a click to the right of it, so follow what the user just did.
@@ -1670,7 +1672,7 @@
       // caret at offset k as {x, y, h} relative to the field's padding box,
       // ignoring scroll. At a soft wrap, `up` is the same caret drawn at the end
       // of the upper line.
-      function layoutField(el, cs, value, k, box, width) {
+      function layoutField(el, cs, value, k, box, width, typed) {
         const isInput = el.localName === 'input';
         const padL = num(cs.paddingLeft);
         const padT = num(cs.paddingTop);
@@ -1736,7 +1738,7 @@
               return probe.getClientRects();
             },
           };
-          const x = bidiCaretX(src, k, r, false);
+          const x = bidiCaretX(src, k, r, typed);
           if (x != null) caret.x = padL + x - m.left;
           if (wrapped) {
             const ux = bidiCaretX(src, k, u, true);
@@ -2053,7 +2055,7 @@
           && !(hint && Math.abs(hint.y - r.top - r.height / 2) < Math.abs(hint.y - below.top - below.height / 2))) r = below;
         const hangs = r && hangingBlock(range);
         if (r) {
-          let x = editableBidiX(range, r) ?? r.left;
+          let x = editableBidiX(range, r, hint === 'typed') ?? r.left;
           if (hangs) {
             const b = hangs.getBoundingClientRect();
             x = Math.max(b.left, Math.min(b.right - 1, x));
@@ -2104,7 +2106,7 @@
       // rules (see bidiCaretX). The text is that of the block holding the caret,
       // where a paragraph's bidi levels come from. null when there's no
       // right-to-left text, and the range's own rect is right.
-      function editableBidiX(range, r) {
+      function editableBidiX(range, r, typed) {
         const node = range.startContainer;
         if (node.nodeType !== Node.TEXT_NODE) return null;
         let block = node.parentElement;
@@ -2116,9 +2118,9 @@
         if (!needsBidi(all, rtl) && !bidiMarkup(block, node)) return null;
         // This runs every frame, so the answer is kept, as an offset from the
         // range's rect, until the text, the caret or the layout changes.
-        const key = `${range.startOffset}|${rtl}|${r.width}|${r.height}|${block.clientWidth}|${all}`;
+        const key = `${range.startOffset}|${typed}|${rtl}|${r.width}|${r.height}|${block.clientWidth}|${all}`;
         if (editableBidi.node === node && editableBidi.key === key) return editableBidi.dx == null ? null : r.left + editableBidi.dx;
-        const x = editableBidiLayout(range, r, node, block, cs);
+        const x = editableBidiLayout(range, r, node, block, cs, typed);
         editableBidi = { node, key, dx: x == null ? null : x - r.left };
         return x;
       }
@@ -2148,7 +2150,7 @@
         }
       }
 
-      function editableBidiLayout(range, r, node, block, cs) {
+      function editableBidiLayout(range, r, node, block, cs, typed) {
         // The block's text, nested blocks left out, with <br> as a newline and
         // the bidi controls inline elements amount to. Those aren't in any text
         // node, so they take no room and no caret stops at them.
@@ -2217,7 +2219,7 @@
             return probe.getClientRects();
           },
         };
-        return bidiCaretX(src, k, r, false);
+        return bidiCaretX(src, k, r, typed);
       }
 
       function charEdge(text, off) {
@@ -2607,6 +2609,10 @@
       // Text from an input method only counts once it's committed.
       addEventListener('input', (e) => {
         if (email && !e.isComposing) emailHolds();
+        // Where typed or deleted text meets text of the other direction, Chrome
+        // keeps the caret against the text before it (upstream), where moving
+        // the caret or setting it from script puts it against the text after.
+        if (active && /^(insert|delete)/.test(e.inputType) && e.inputType !== 'insertParagraph' && e.inputType !== 'insertLineBreak') active.hint = 'typed';
       }, true);
       addEventListener('compositionend', () => {
         if (email) emailHolds();
