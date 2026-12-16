@@ -112,9 +112,10 @@
   <div class="case"><b>Regional-indicator letters, rtl</b><input id="s-regional" dir="rtl" value="שלום 🇦🇧 abc"></div>
   <div class="case"><b>Brackets holding Latin and Hebrew (rule N0), ltr</b><input id="s-brackets-n0b" value="abc (abc שלום) שלום"></div>
   <div class="case"><b>Password with Hebrew, rtl (the dots are neutral)</b><input id="t-password-rtl" type="password" dir="rtl" value="שלום abc"></div>
+  <div class="case"><b>contenteditable, rtl, prices, percent, phone number</b><div id="ce-numbers" contenteditable="true" dir="rtl">מחיר $20 הנחה 100% ו-1.5 טלפון +972-3-555-1234</div></div>
   <div class="case"><b>contenteditable, rtl, brackets</b><div id="ce-brackets" contenteditable="true" dir="rtl">שלום (abc שלום) abc [x]</div></div>
 </div>
-<h2>Spaces at a soft wrap</h2>
+<h2>Spaces at a soft wrap, and soft wraps without spaces</h2>
 <div class="grid">
   <div class="case"><b>Spaces at the end of a wrapped Hebrew line, ltr textarea</b><textarea id="w-trailing-wrap">שלום עולם מה שלומך היום חבר יקר שלי ומה עוד        abc def ghi jkl mno pqr</textarea></div>
   <div class="case"><b>Spaces at the end of a wrapped Latin line, rtl textarea</b><textarea id="w-trailing-wrap-rtl" dir="rtl">abc def ghi jkl mno pqr stu vwx yz abc def        שלום עולם מה נשמע</textarea></div>
@@ -124,6 +125,12 @@
   <div class="case"><b>Run of spaces past the edge, text-align: right</b><textarea id="w-hang-right" style="text-align:right">abc def ghi                                                                      xyz</textarea></div>
   <div class="case"><b>Run of spaces before a newline, rtl textarea</b><textarea id="w-hang-end-nl" dir="rtl">שלום                                                                      
 abc                                                                      </textarea></div>
+  <div class="case"><b>Run of spaces past the edge, pre-wrap contenteditable</b><div id="w-hang-ce" contenteditable="true" style="white-space:pre-wrap">abc def ghi                                                                      xyz</div></div>
+  <div class="case"><b>Run of spaces past the edge, rtl pre-wrap contenteditable</b><div id="w-hang-ce-rtl" contenteditable="true" dir="rtl" style="white-space:pre-wrap">שלום עולם                                                                      סוף</div></div>
+  <div class="case"><b>contenteditable wrapping at hyphens</b><div id="ce-hyphen-ltr" contenteditable="true" style="width:200px">call me at +1-800-555-1234-5678-9999 ok</div></div>
+  <div class="case"><b>contenteditable wrapping between CJK characters</b><div id="ce-cjk" contenteditable="true" style="width:150px">中文字符测试中文字符测试中文字符测试中文字符</div></div>
+  <div class="case"><b>contenteditable, rtl, word-break: break-all</b><div id="ce-breakall-he" contenteditable="true" dir="rtl" style="width:160px;word-break:break-all">שלוםעולםמהשלומךהיוםחבר</div></div>
+  <div class="case"><b>contenteditable, mixed text wrapping at bidi boundaries</b><div id="ce-wrap-mixed" contenteditable="true" style="width:365.33px;padding:6px 8px;font:17px Arial;line-height:1.5">אb1 שabc def שלום עולם ghi jkl mno שלום מה נשמע pqr stu vwx yz שלום abc def ghi jkl</div></div>
 </div>
 <script>
   document.getElementById('native').onchange = (e) => {

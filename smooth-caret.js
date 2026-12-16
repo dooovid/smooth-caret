@@ -1379,11 +1379,14 @@
           while (ls > paraStart && rectOn(prev(ls), ls) !== false) ls = prev(ls);
           while (le < paraEnd && rectOn(le, next(le)) !== false) le = next(le);
         }
+        // Where spaces collapse (a contenteditable with white-space: normal), the
+        // one at a soft wrap isn't drawn, though it has an empty rect on both lines.
+        if (src.collapse) while (ls < k && ls < le && isSpace(text, ls)) ls = next(ls);
         if (ls === le) return null;
 
         // Boxes: runs of one level, split where src.splits says (text node
         // boundaries). Spaces before a soft wrap hang at the line's end, in a box
-        // of their own that keeps their level.
+        // of their own that keeps their level, unless they collapse.
         let contentEnd = le;
         if (le < paraEnd) while (contentEnd > ls && isSpace(text, contentEnd - 1)) contentEnd--;
         const boxes = [];
@@ -1416,7 +1419,7 @@
           }
         }
         const tail = [];
-        const hang = contentEnd < le ? { start: contentEnd, end: le, level: levels[contentEnd] } : null;
+        const hang = contentEnd < le && !src.collapse ? { start: contentEnd, end: le, level: levels[contentEnd] } : null;
         if (hang) tail.push(hang);
         if (le === paraEnd && paraEnd < text.length) tail.push({ start: le, end: le + 1, level: base, isBreak: true });
         const line = base & 1 ? [...tail.reverse(), ...boxes] : [...boxes, ...tail];
@@ -2027,7 +2030,7 @@
         const range = sel.getRangeAt(0);
         if (!range.collapsed) return SELECTED;
         if (!el.contains(range.startContainer)) return null;
-        const r = rangeCaret(range);
+        const r = rangeCaret(range, st.hint);
         if (!r) return null;
         return {
           x: (r.x - box.left) / box.sx - box.cl + box.sl,
@@ -2040,8 +2043,14 @@
       // nothing for ranges between elements (empty lines, next to <br> or images),
       // so those fall back to the neighbouring character or inline box. The page's
       // DOM is never touched; editors watch it closely.
-      function rangeCaret(range) {
-        const r = firstRect(range.getClientRects());
+      function rangeCaret(range, hint) {
+        let r = firstRect(range.getClientRects());
+        const below = r && nextLine(range, r);
+        // At a soft wrap the range's rect is at the end of the line above, and
+        // Chrome draws the caret at the start of the next, unless End or a click
+        // to the right of the line above put it there (see fieldTarget).
+        if (below && hint !== 'end'
+          && !(hint && Math.abs(hint.y - r.top - r.height / 2) < Math.abs(hint.y - below.top - below.height / 2))) r = below;
         const hangs = r && hangingBlock(range);
         if (r) {
           let x = editableBidiX(range, r) ?? r.left;
@@ -2073,6 +2082,21 @@
         const hangs = /pre-wrap/.test(cs.whiteSpace)
           || (cs.getPropertyValue('white-space-collapse') === 'preserve' && cs.getPropertyValue('text-wrap-mode') === 'wrap');
         return hangs ? block : null;
+      }
+
+      // Where a line wraps without a space to collapse (after a hyphen, between
+      // two ideographs, after hanging spaces), a collapsed range there has the
+      // rect at the end of the line, and the character after it is on the next.
+      // A rect at the start of that line then, or null.
+      function nextLine(range, r) {
+        const node = range.startContainer;
+        const off = range.startOffset;
+        if (node.nodeType !== Node.TEXT_NODE || off >= node.length || node.data[off] === '\n') return null;
+        probe.setStart(node, off);
+        probe.setEnd(node, off + (isHigh(node.data.charCodeAt(off)) && off + 1 < node.length ? 2 : 1));
+        const q = firstRect(probe.getClientRects());
+        if (!q || q.top < r.top + r.height / 2) return null;
+        return { left: q.left, right: q.left, top: q.top, bottom: q.bottom, width: 0, height: q.height };
       }
 
       // Where right-to-left text meets left-to-right text, a collapsed range has a
@@ -2170,12 +2194,14 @@
         walk(block);
         if (k < 0) return null;
         const para = paraStyle(cs);
+        const wsc = cs.getPropertyValue('white-space-collapse');
         const src = {
           text,
           levels: bidiLevels(text, k, para),
           base: (i) => paragraphBase(text, i, para),
           splits,
           virtual,
+          collapse: wsc ? /^collapse|preserve-breaks/.test(wsc) : !/pre(-wrap)?$|break-spaces/.test(cs.whiteSpace),
           rects(i, j) {
             let lo = 0;
             let hi = starts.length - 1;
