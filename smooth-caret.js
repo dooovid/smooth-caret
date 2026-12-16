@@ -977,16 +977,21 @@
       // left-to-right text can, puts it a whole line of text away.
       //
       // So the caret needs bidi levels, which Chrome works out but doesn't share.
-      // bidiLevels() resolves them per the Unicode Bidirectional Algorithm (UAX #9)
-      // for text without explicit embeddings, which is all a person types, and
-      // bidiCaretX() picks the side the way Chrome does. Text without a single
+      // bidiLevels() resolves them per the Unicode Bidirectional Algorithm (UAX #9),
+      // explicit embeddings and isolates included (typed as control characters, or
+      // set with CSS direction and unicode-bidi), and bidiCaretX() picks the side
+      // the way Chrome does. Text without a single
       // right-to-left character, in a left-to-right field, never comes here.
 
-      const RTL_CHARS = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u200f\u061c]|[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+      // Right-to-left letters, and the controls that can turn left-to-right
+      // letters around (RLE, RLO, RLI, FSI).
+      const RTL_CHARS = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u200f\u061c\u202b\u202e\u2067\u2068]|[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
       const BIDI_TESTS = [
         ['B', /[\n\r\x1c-\x1e\x85\u2029]/],
         ['S', /[\t\x0b\x1f]/],
         ['WS', /[ \f\u1680\u2000-\u200a\u2028\u205f\u3000]/],
+        ['LRE', /\u202a/], ['RLE', /\u202b/], ['PDF', /\u202c/], ['LRO', /\u202d/], ['RLO', /\u202e/],
+        ['LRI', /\u2066/], ['RLI', /\u2067/], ['FSI', /\u2068/], ['PDI', /\u2069/],
         ['EN', /[0-9\xb2\xb3\xb9\u06f0-\u06f9\u2070\u2074-\u2079\u2080-\u2089\u2488-\u249b\uff10-\uff19]|[\u{1d7ce}-\u{1d7ff}]/u],
         ['AN', /[\u0600-\u0605\u0660-\u0669\u066b\u066c\u06dd\u0890\u0891\u08e2]|[\u{10e60}-\u{10e7e}]/u],
         ['ES', /[+\-\u207a\u207b\u208a\u208b\u2212\ufb29\ufe62\ufe63\uff0b\uff0d]/],
@@ -994,11 +999,33 @@
         ['ET', /[#$%\xa2-\xa5\xb0\xb1\u058f\u0609\u060a\u066a\u09f2\u09f3\u0e3f\u17db\u2030-\u2034\u20a0-\u20cf\u212e\u2213\ufe5f\ufe69\ufe6a\uff03-\uff05\uffe0\uffe1\uffe5\uffe6]/],
         ['NSM', /[\p{Mn}\p{Me}]/u],
         ['BN', /[\x00-\x08\x0e-\x1b\x7f-\x84\x86-\x9f\xad\u180e\u200b-\u200d\u2060-\u2064\u206a-\u206f\ufeff]/],
-        ['L', /\u200e/],
+        // Left-to-right marks, and symbols that are left-to-right though they
+        // aren't letters: circled letters and the regional indicators flags are
+        // made of.
+        ['L', /[\u200e\u24b6-\u24e9]|[\u{1f1e6}-\u{1f1ff}]/u],
         ['AL', /[\u0600-\u07bf\u0860-\u08ff\ufb50-\ufdff\ufe70-\ufefc\u061c]|[\u{10d00}-\u{10d3f}\u{10f30}-\u{10f6f}\u{1ec70}-\u{1ecbf}\u{1ed00}-\u{1ed4f}\u{1ee00}-\u{1eeff}]/u],
         ['R', /[\u0590-\u05ff\u07c0-\u085f\ufb1d-\ufb4f\u200f]|[\u{10800}-\u{10cff}\u{10d40}-\u{10f2f}\u{10f70}-\u{10fff}\u{1e800}-\u{1ec6f}\u{1ecc0}-\u{1ecff}\u{1ed50}-\u{1edff}\u{1ef00}-\u{1efff}]/u],
         ['L', /[\p{L}\p{Mc}\p{Nd}\p{Nl}\p{Co}]/u],
       ];
+
+      // Paired brackets (Bidi_Paired_Bracket), opening then closing. Both forms
+      // of the angle brackets count as one pair, as Unicode says.
+      const BRACKETS = new Map();
+      '()[]{}\u0f3a\u0f3b\u0f3c\u0f3d\u169b\u169c\u2045\u2046\u207d\u207e\u208d\u208e\u2308\u2309\u230a\u230b'
+        .concat('\u2329\u232a\u2768\u2769\u276a\u276b\u276c\u276d\u276e\u276f\u2770\u2771\u2772\u2773\u2774\u2775')
+        .concat('\u27c5\u27c6\u27e6\u27e7\u27e8\u27e9\u27ea\u27eb\u27ec\u27ed\u27ee\u27ef\u2983\u2984\u2985\u2986')
+        .concat('\u2987\u2988\u2989\u298a\u298b\u298c\u298d\u2990\u298f\u298e\u2991\u2992\u2993\u2994\u2995\u2996')
+        .concat('\u2997\u2998\u29d8\u29d9\u29da\u29db\u29fc\u29fd\u2e22\u2e23\u2e24\u2e25\u2e26\u2e27\u2e28\u2e29')
+        .concat('\u2e55\u2e56\u2e57\u2e58\u2e59\u2e5a\u2e5b\u2e5c\u3008\u3009\u300a\u300b\u300c\u300d\u300e\u300f')
+        .concat('\u3010\u3011\u3014\u3015\u3016\u3017\u3018\u3019\u301a\u301b\ufe59\ufe5a\ufe5b\ufe5c\ufe5d\ufe5e')
+        .concat('\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff5f\uff60\uff62\uff63')
+        .replace(/[^]{2}/g, (pair) => {
+          const id = pair === '\u2329\u232a' ? '\u3008' : pair[0];
+          BRACKETS.set(pair[0], { id, open: true });
+          BRACKETS.set(pair[1], { id, open: false });
+          return '';
+        });
+      BRACKETS.get('\u3008').id = BRACKETS.get('\u3009').id = '\u3008';
 
       // Bidi classes of the ASCII characters, by code.
       const ASCII_BIDI = Array.from({ length: 128 }, (_, c) => {
@@ -1019,21 +1046,35 @@
         return rtl || RTL_CHARS.test(text);
       }
 
+      // How a field or block sets the direction of its text, from its computed
+      // style: rtl, plaintext (each paragraph takes its direction from its first
+      // strong character, as unicode-bidi: plaintext does), and override ('L' or
+      // 'R' when unicode-bidi: bidi-override or isolate-override turns every
+      // character the block's way).
+      function paraStyle(cs) {
+        const rtl = cs.direction === 'rtl';
+        const ub = cs.getPropertyValue('unicode-bidi');
+        return { rtl, plaintext: /plaintext/.test(ub), override: /override/.test(ub) ? (rtl ? 'R' : 'L') : null };
+      }
+
       // Bidi level of every UTF-16 unit in the paragraph of text holding offset
-      // k, laid out with the given base direction (the rest of the array is left
-      // at 0). With `plaintext`, the paragraph takes its direction from its first
-      // strong character, as unicode-bidi: plaintext does.
-      function bidiLevels(text, k, rtl, plaintext) {
+      // k, laid out as `para` says (the rest of the array is left at 0).
+      function bidiLevels(text, k, para) {
         const levels = new Uint8Array(text.length);
         const start = text.lastIndexOf('\n', k - 1) + 1;
         let end = text.indexOf('\n', k);
         if (end < 0) end = text.length;
-        paragraphLevels(text, start, end, rtl, plaintext, levels);
+        paragraphLevels(text, start, end, para, levels);
         return levels;
       }
 
-      function paragraphLevels(text, from, to, rtl, plaintext, levels) {
-        // One entry per character (code point), mapped back to UTF-16 units at the end.
+      const ISOLATES = { LRI: 1, RLI: 1, FSI: 1 };
+
+      const EMBEDS = { LRE: 1, RLE: 1, LRO: 1, RLO: 1 };
+
+      // The paragraph's characters (code points): where each starts in the text,
+      // its bidi class, and for each isolate initiator the matching PDI (BD9).
+      function paragraphChars(text, from, to) {
         const at = [];
         const types = [];
         for (let i = from; i < to;) {
@@ -1043,83 +1084,256 @@
           types.push(bidiClass(ch));
           i += ch.length;
         }
-        const n = types.length;
-        let base = rtl ? 1 : 0;
-        if (plaintext) {
-          const first = types.find((t) => t === 'L' || t === 'R' || t === 'AL');
-          if (first) base = first === 'L' ? 0 : 1;
+        const pdi = new Int32Array(types.length).fill(-1);
+        const open = [];
+        types.forEach((t, i) => {
+          if (ISOLATES[t]) open.push(i);
+          else if (t === 'PDI' && open.length) pdi[open.pop()] = i;
+        });
+        return { at, types, pdi };
+      }
+
+      // P2, P3: the direction of the first strong character from i to end,
+      // skipping isolates; 0 (left to right), 1, or null if there's none.
+      function firstStrong(types, pdi, i, end) {
+        for (; i < end; i++) {
+          const t = types[i];
+          if (t === 'L') return 0;
+          if (t === 'R' || t === 'AL') return 1;
+          if (ISOLATES[t]) {
+            if (pdi[i] < 0) return null;
+            i = pdi[i];
+          }
         }
-        const sos = base ? 'R' : 'L';
-        const orig = types.slice();
+        return null;
+      }
 
-        // Boundary neutrals (zero-width spaces, joiners...) are ignored by the
-        // rules (X9) and take a neighbour's level at the end.
-        const idx = [];
-        for (let i = 0; i < n; i++) if (types[i] !== 'BN') idx.push(i);
-        const t = idx.map((i) => types[i]);
-        const m = t.length;
+      // The Unicode Bidirectional Algorithm (UAX #9) for one paragraph, from
+      // explicit embeddings, overrides and isolates (X1-X10) to the levels (I1,
+      // I2, L1). Chrome runs ICU's, which this matches for what reaches a text
+      // field or an editable.
+      function paragraphLevels(text, from, to, para, levels) {
+        const { at, types, pdi } = paragraphChars(text, from, to);
+        const n = types.length;
+        let base = para.rtl ? 1 : 0;
+        if (para.plaintext) base = firstStrong(types, pdi, 0, n) ?? base;
 
+        // X1-X9: explicit levels. Embedding and override controls, and boundary
+        // neutrals (zero-width spaces, joiners...), are then left out of the rules.
+        const t = types.slice();
+        const lev = new Uint8Array(n);
+        const removed = new Uint8Array(n);
+        const stack = [{ level: base, override: para.override, isolate: false }];
+        let overflowIsolates = 0;
+        let overflowEmbeds = 0;
+        let validIsolates = 0;
+        const deeper = (level, rtl) => (rtl ? (level + 1) | 1 : (level + 2) & ~1);
+        for (let i = 0; i < n; i++) {
+          const ty = types[i];
+          const top = stack[stack.length - 1];
+          lev[i] = top.level;
+          if (EMBEDS[ty]) {
+            removed[i] = 1;
+            const level = deeper(top.level, ty[0] === 'R');
+            if (level <= 125 && !overflowIsolates && !overflowEmbeds) {
+              stack.push({ level, override: ty[2] === 'O' ? ty[0] : null, isolate: false });
+            } else if (!overflowIsolates) overflowEmbeds++;
+          } else if (ISOLATES[ty]) {
+            if (top.override) t[i] = top.override;
+            const rtl = ty === 'FSI' ? firstStrong(types, pdi, i + 1, pdi[i] < 0 ? n : pdi[i]) === 1 : ty === 'RLI';
+            const level = deeper(top.level, rtl);
+            if (level <= 125 && !overflowIsolates && !overflowEmbeds) {
+              validIsolates++;
+              stack.push({ level, override: null, isolate: true });
+            } else overflowIsolates++;
+          } else if (ty === 'PDI') {
+            if (overflowIsolates) overflowIsolates--;
+            else if (validIsolates) {
+              overflowEmbeds = 0;
+              while (!stack[stack.length - 1].isolate) stack.pop();
+              stack.pop();
+              validIsolates--;
+            }
+            const now = stack[stack.length - 1];
+            lev[i] = now.level;
+            if (now.override) t[i] = now.override;
+          } else if (ty === 'PDF') {
+            removed[i] = 1;
+            if (overflowIsolates) {
+              // nothing
+            } else if (overflowEmbeds) overflowEmbeds--;
+            else if (!top.isolate && stack.length > 1) stack.pop();
+          } else if (ty === 'BN') removed[i] = 1;
+          else if (top.override) t[i] = top.override;
+        }
+
+        // X10: runs of one level, chained across isolates into isolating run
+        // sequences, each resolved on its own.
+        const runs = [];
+        for (let i = 0, run = null; i < n; i++) {
+          if (removed[i]) continue;
+          if (run && lev[i] === lev[run[run.length - 1]]) run.push(i);
+          else runs.push((run = [i]));
+        }
+        const runAt = new Map(runs.map((r) => [r[0], r]));
+        const matched = new Set();
+        for (let i = 0; i < n; i++) if (ISOLATES[types[i]] && pdi[i] >= 0) matched.add(pdi[i]);
+        const prevLevel = (i) => {
+          for (let j = i - 1; j >= 0; j--) if (!removed[j]) return lev[j];
+          return base;
+        };
+        const nextLevel = (i) => {
+          for (let j = i + 1; j < n; j++) if (!removed[j]) return lev[j];
+          return base;
+        };
+        for (const run of runs) {
+          if (types[run[0]] === 'PDI' && matched.has(run[0])) continue;
+          const s = run.slice();
+          for (let last = s[s.length - 1]; ISOLATES[types[last]] && pdi[last] >= 0 && runAt.has(pdi[last]); last = s[s.length - 1]) {
+            s.push(...runAt.get(pdi[last]));
+          }
+          const level = lev[s[0]];
+          const last = s[s.length - 1];
+          const sos = Math.max(level, prevLevel(s[0])) & 1 ? 'R' : 'L';
+          const eos = Math.max(level, ISOLATES[types[last]] ? base : nextLevel(last)) & 1 ? 'R' : 'L';
+          resolveSequence(text, at, types, t, s, level, sos, eos);
+        }
+
+        // I1, I2: the levels.
+        const out = new Array(n);
+        for (let i = 0; i < n; i++) {
+          if (removed[i]) continue;
+          const x = t[i];
+          out[i] = lev[i] & 1 ? lev[i] + (x === 'L' || x === 'EN' || x === 'AN' ? 1 : 0)
+            : lev[i] + (x === 'R' ? 1 : x === 'EN' || x === 'AN' ? 2 : 0);
+        }
+        // L1: tabs, and spaces (with isolate controls and removed characters)
+        // before a tab or the paragraph's end, go back to the paragraph's level.
+        for (let i = n - 1, trailing = true; i >= 0; i--) {
+          const o = types[i];
+          if (o === 'S') {
+            out[i] = base;
+            trailing = true;
+          } else if (trailing && (o === 'WS' || ISOLATES[o] || o === 'PDI' || removed[i])) out[i] = base;
+          else trailing = false;
+        }
+        // Removed characters take the level of the one after them, as in ICU.
+        for (let i = n - 1; i >= 0; i--) if (out[i] === undefined) out[i] = i + 1 < n ? out[i + 1] : base;
+        for (let i = 0; i < n; i++) {
+          levels[at[i]] = out[i];
+          if (i + 1 < n ? at[i + 1] - at[i] === 2 : to - at[i] === 2) levels[at[i] + 1] = out[i];
+        }
+      }
+
+      // W1-W7, N0-N2 on one isolating run sequence: s holds its characters'
+      // indexes, t their types, which this resolves in place.
+      function resolveSequence(text, at, types, t, s, level, sos, eos) {
+        const m = s.length;
+        const T = (j) => t[s[j]];
+        const set = (j, v) => { t[s[j]] = v; };
         // W1: a nonspacing mark takes the type of the character before it.
-        for (let j = 0; j < m; j++) if (t[j] === 'NSM') t[j] = j ? t[j - 1] : sos;
+        for (let j = 0; j < m; j++) {
+          if (T(j) !== 'NSM') continue;
+          const p = j ? T(j - 1) : sos;
+          set(j, j && (ISOLATES[p] || p === 'PDI') ? 'ON' : p);
+        }
         // W2: European digits after Arabic letters are Arabic digits.
         // W3: Arabic letters count as right-to-left letters.
         let strong = sos;
         for (let j = 0; j < m; j++) {
-          if (t[j] === 'L' || t[j] === 'R' || t[j] === 'AL') strong = t[j];
-          else if (t[j] === 'EN' && strong === 'AL') t[j] = 'AN';
+          const x = T(j);
+          if (x === 'L' || x === 'R' || x === 'AL') strong = x;
+          else if (x === 'EN' && strong === 'AL') set(j, 'AN');
         }
-        for (let j = 0; j < m; j++) if (t[j] === 'AL') t[j] = 'R';
+        for (let j = 0; j < m; j++) if (T(j) === 'AL') set(j, 'R');
         // W4: one separator between two numbers of the same kind joins them.
         for (let j = 1; j < m - 1; j++) {
-          if (t[j] === 'ES' && t[j - 1] === 'EN' && t[j + 1] === 'EN') t[j] = 'EN';
-          else if (t[j] === 'CS' && (t[j - 1] === 'EN' || t[j - 1] === 'AN') && t[j + 1] === t[j - 1]) t[j] = t[j - 1];
+          const x = T(j);
+          const a = T(j - 1);
+          const b = T(j + 1);
+          if (x === 'ES' && a === 'EN' && b === 'EN') set(j, 'EN');
+          else if (x === 'CS' && (a === 'EN' || a === 'AN') && b === a) set(j, a);
         }
         // W5: terminators ($, %, °...) next to European digits go with them.
         for (let j = 0; j < m; j++) {
-          if (t[j] !== 'ET') continue;
+          if (T(j) !== 'ET') continue;
           let e = j;
-          while (e < m && t[e] === 'ET') e++;
-          if ((j > 0 && t[j - 1] === 'EN') || (e < m && t[e] === 'EN')) t.fill('EN', j, e);
+          while (e < m && T(e) === 'ET') e++;
+          if ((j > 0 && T(j - 1) === 'EN') || (e < m && T(e) === 'EN')) for (let q = j; q < e; q++) set(q, 'EN');
           j = e - 1;
         }
         // W6: the separators and terminators left over are neutral.
-        for (let j = 0; j < m; j++) if (t[j] === 'ES' || t[j] === 'ET' || t[j] === 'CS') t[j] = 'ON';
+        for (let j = 0; j < m; j++) if (T(j) === 'ES' || T(j) === 'ET' || T(j) === 'CS') set(j, 'ON');
         // W7: European digits after left-to-right letters are left-to-right.
         strong = sos;
         for (let j = 0; j < m; j++) {
-          if (t[j] === 'L' || t[j] === 'R') strong = t[j];
-          else if (t[j] === 'EN' && strong === 'L') t[j] = 'L';
+          const x = T(j);
+          if (x === 'L' || x === 'R') strong = x;
+          else if (x === 'EN' && strong === 'L') set(j, 'L');
+        }
+        // N0: a pair of brackets takes the direction of the text inside it: the
+        // embedding's direction if any of it goes that way, else the other
+        // direction if the text before the pair goes that way too.
+        const e = level & 1 ? 'R' : 'L';
+        const dirOf = (x) => (x === 'L' ? 'L' : x === 'R' || x === 'EN' || x === 'AN' ? 'R' : null);
+        const pairs = [];
+        const open = [];
+        for (let j = 0; j < m; j++) {
+          if (T(j) !== 'ON') continue;
+          const br = BRACKETS.get(text[at[s[j]]]);
+          if (!br) continue;
+          if (br.open) {
+            if (open.length === 63) break;
+            open.push({ j, id: br.id });
+          } else {
+            for (let q = open.length - 1; q >= 0; q--) {
+              if (open[q].id !== br.id) continue;
+              pairs.push([open[q].j, j]);
+              open.length = q;
+              break;
+            }
+          }
+        }
+        pairs.sort((a, b) => a[0] - b[0]);
+        for (const [o, c] of pairs) {
+          let inside = null;
+          for (let j = o + 1; j < c; j++) {
+            const d = dirOf(T(j));
+            if (d === e) {
+              inside = e;
+              break;
+            }
+            if (d) inside = d;
+          }
+          if (!inside) continue;
+          let dir = e;
+          if (inside !== e) {
+            let before = sos;
+            for (let j = o - 1; j >= 0; j--) {
+              const d = dirOf(T(j));
+              if (d) {
+                before = d;
+                break;
+              }
+            }
+            if (before === inside) dir = inside;
+          }
+          for (const j of [o, c]) {
+            set(j, dir);
+            for (let q = j + 1; q < m && types[s[q]] === 'NSM'; q++) set(q, dir);
+          }
         }
         // N1, N2: a run of neutrals between two characters of the same direction
         // (numbers count as right-to-left) takes that direction, otherwise the
-        // paragraph's.
-        const dirOf = (x) => (x === 'L' ? 'L' : x === 'R' || x === 'EN' || x === 'AN' ? 'R' : null);
+        // embedding's.
         for (let j = 0; j < m; j++) {
-          if (dirOf(t[j])) continue;
-          let e = j;
-          while (e < m && !dirOf(t[e])) e++;
-          const before = j ? dirOf(t[j - 1]) : sos;
-          const after = e < m ? dirOf(t[e]) : sos;
-          t.fill(before === after ? before : sos, j, e);
-          j = e - 1;
-        }
-        // I1, I2: the levels.
-        const lv = t.map((x) => (base
-          ? (x === 'L' || x === 'EN' || x === 'AN' ? 2 : 1)
-          : (x === 'R' ? 1 : x === 'EN' || x === 'AN' ? 2 : 0)));
-        const out = new Array(n);
-        idx.forEach((i, j) => { out[i] = lv[j]; });
-        // L1: tabs, and spaces before a tab or the paragraph's end, go back to the
-        // paragraph's level.
-        for (let i = n - 1, trailing = true; i >= 0; i--) {
-          const o = orig[i];
-          if (o === 'S') { out[i] = base; trailing = true; } else if (trailing && (o === 'WS' || o === 'BN')) out[i] = base;
-          else trailing = false;
-        }
-        for (let i = 0; i < n; i++) if (out[i] === undefined) out[i] = i ? out[i - 1] : base;
-        for (let i = 0; i < n; i++) {
-          levels[at[i]] = out[i];
-          if (i + 1 < n ? at[i + 1] - at[i] === 2 : to - at[i] === 2) levels[at[i] + 1] = out[i];
+          if (dirOf(T(j))) continue;
+          let q = j;
+          while (q < m && !dirOf(T(q))) q++;
+          const before = j ? dirOf(T(j - 1)) : sos;
+          const after = q < m ? dirOf(T(q)) : eos;
+          for (let x = j; x < q; x++) set(x, before === after ? before : e);
+          j = q - 1;
         }
       }
 
@@ -1174,6 +1388,10 @@
         if (le < paraEnd) while (contentEnd > ls && isSpace(text, contentEnd - 1)) contentEnd--;
         const boxes = [];
         for (let i = ls; i < contentEnd;) {
+          if (src.virtual && src.virtual.has(i)) {
+            i++;
+            continue;
+          }
           let j = next(i);
           while (j < contentEnd && levels[j] === levels[i] && !(src.splits && src.splits.has(j))) j = next(j);
           boxes.push({ start: i, end: j, level: levels[i] });
@@ -1298,23 +1516,20 @@
       }
 
       function isSpace(text, i) {
+        if (i < 0 || i >= text.length) return false;
         const cls = bidiClass(text[i]);
         return cls === 'WS' || cls === 'S';
       }
 
       // The level of the paragraph holding offset k. With unicode-bidi: plaintext
       // each paragraph takes it from its first strong character.
-      function paragraphBase(text, k, rtl, plaintext) {
-        if (!plaintext) return rtl ? 1 : 0;
+      function paragraphBase(text, k, para) {
+        if (!para.plaintext) return para.rtl ? 1 : 0;
         const start = text.lastIndexOf('\n', k - 1) + 1;
         let end = text.indexOf('\n', k);
         if (end < 0) end = text.length;
-        for (let i = start; i < end; i++) {
-          const cls = bidiClass(String.fromCodePoint(text.codePointAt(i)));
-          if (cls === 'L') return 0;
-          if (cls === 'R' || cls === 'AL') return 1;
-        }
-        return rtl ? 1 : 0;
+        const { types, pdi } = paragraphChars(text, start, end);
+        return firstStrong(types, pdi, 0, types.length) ?? (para.rtl ? 1 : 0);
       }
 
       // ---------- input / textarea ----------
@@ -1502,13 +1717,15 @@
 
         if (needsBidi(value, rtl)) {
           // The mirror holds the stand-in zero-width space at k; the bidi math is
-          // done on the real text.
+          // done on the real text. A password's dots are neutral, unlike the
+          // letters standing in for them.
           const shift = text.length - value.length;
-          const plaintext = /plaintext/.test(cs.getPropertyValue('unicode-bidi'));
+          const para = paraStyle(cs);
+          const bidiText = cs.getPropertyValue('-webkit-text-security') === 'none' ? value : value.replace(/x/g, '\u2022');
           const src = {
-            text: value,
-            levels: bidiLevels(value, k, rtl, plaintext),
-            base: (i) => paragraphBase(value, i, rtl, plaintext),
+            text: bidiText,
+            levels: bidiLevels(bidiText, k, para),
+            base: (i) => paragraphBase(bidiText, i, para),
             oneLine: isInput,
             rects(i, j) {
               probe.setStart(mirrorText, i < k ? i : i + shift);
@@ -1836,47 +2053,93 @@
         const cs = getComputedStyle(block);
         const rtl = cs.direction === 'rtl';
         const all = block.textContent;
-        if (!needsBidi(all, rtl)) return null;
+        if (!needsBidi(all, rtl) && !bidiMarkup(block, node)) return null;
         // This runs every frame, so the answer is kept, as an offset from the
         // range's rect, until the text, the caret or the layout changes.
         const key = `${range.startOffset}|${rtl}|${r.width}|${r.height}|${block.clientWidth}|${all}`;
         if (editableBidi.node === node && editableBidi.key === key) return editableBidi.dx == null ? null : r.left + editableBidi.dx;
-        const x = editableBidiLayout(range, r, node, block, cs, rtl);
+        const x = editableBidiLayout(range, r, node, block, cs);
         editableBidi = { node, key, dx: x == null ? null : x - r.left };
         return x;
       }
 
-      function editableBidiLayout(range, r, node, block, cs, rtl) {
-        // The block's text, nested blocks left out, with <br> as a newline.
+      // Whether elements in the block can turn text around although it has no
+      // right-to-left characters: an element around the caret that's
+      // right-to-left or sets unicode-bidi, or one in the block that likely does.
+      function bidiMarkup(block, node) {
+        for (let e = node.parentElement; e && e !== block; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.direction === 'rtl' || s.unicodeBidi !== 'normal') return true;
+        }
+        return !!block.querySelector('[dir], bdi, bdo, [style*="direction"], [style*="unicode-bidi"]');
+      }
+
+      // The bidi controls an inline element's direction and unicode-bidi amount
+      // to (CSS Writing Modes, 2.4.2), as Chrome adds them to the text it lays out.
+      function bidiControls(cs) {
+        const r = cs.direction === 'rtl';
+        switch (cs.unicodeBidi) {
+          case 'embed': return [r ? '\u202b' : '\u202a', '\u202c'];
+          case 'isolate': return [r ? '\u2067' : '\u2066', '\u2069'];
+          case 'bidi-override': return [r ? '\u202e' : '\u202d', '\u202c'];
+          case 'isolate-override': return [r ? '\u2067\u202e' : '\u2066\u202d', '\u202c\u2069'];
+          case 'plaintext': return ['\u2068', '\u2069'];
+          default: return ['', ''];
+        }
+      }
+
+      function editableBidiLayout(range, r, node, block, cs) {
+        // The block's text, nested blocks left out, with <br> as a newline and
+        // the bidi controls inline elements amount to. Those aren't in any text
+        // node, so they take no room and no caret stops at them.
         const keepBreaks = /pre/.test(cs.whiteSpace) || /preserve|break/.test(cs.getPropertyValue('white-space-collapse'));
         const nodes = [];
         const starts = [];
         const splits = new Set();
+        const virtual = new Set();
         let text = '';
-        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
-          acceptNode: (n) => (n.nodeType === Node.ELEMENT_NODE && n.localName !== 'br'
-            && !getComputedStyle(n).display.startsWith('inline') && getComputedStyle(n).display !== 'contents'
-            ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-        });
         let k = -1;
-        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          if (n.nodeType === Node.ELEMENT_NODE) {
-            if (n.localName === 'br') text += '\n';
-            continue;
+        const add = (controls) => {
+          for (const c of controls) {
+            splits.add(text.length);
+            virtual.add(text.length);
+            text += c;
+            splits.add(text.length);
           }
-          if (n === node) k = text.length + range.startOffset;
-          nodes.push(n);
-          starts.push(text.length);
-          splits.add(text.length);
-          text += keepBreaks ? n.data : n.data.replace(/[\n\r]/g, ' ');
-        }
+        };
+        const walk = (parent) => {
+          for (let n = parent.firstChild; n; n = n.nextSibling) {
+            if (n.nodeType === Node.TEXT_NODE) {
+              if (n === node) k = text.length + range.startOffset;
+              nodes.push(n);
+              starts.push(text.length);
+              splits.add(text.length);
+              text += keepBreaks ? n.data : n.data.replace(/[\n\r]/g, ' ');
+            } else if (n.nodeType === Node.ELEMENT_NODE) {
+              if (n.localName === 'br') {
+                text += '\n';
+                continue;
+              }
+              const ecs = getComputedStyle(n);
+              if (ecs.display === 'contents') walk(n);
+              else if (ecs.display.startsWith('inline')) {
+                const [open, close] = bidiControls(ecs);
+                add(open);
+                walk(n);
+                add(close);
+              }
+            }
+          }
+        };
+        walk(block);
         if (k < 0) return null;
-        const plaintext = /plaintext/.test(cs.getPropertyValue('unicode-bidi'));
+        const para = paraStyle(cs);
         const src = {
           text,
-          levels: bidiLevels(text, k, rtl, plaintext),
-          base: (i) => paragraphBase(text, i, rtl, plaintext),
+          levels: bidiLevels(text, k, para),
+          base: (i) => paragraphBase(text, i, para),
           splits,
+          virtual,
           rects(i, j) {
             let lo = 0;
             let hi = starts.length - 1;
@@ -1886,7 +2149,7 @@
               else hi = mid - 1;
             }
             const n = nodes[lo];
-            if (!n || i - starts[lo] >= n.length) return [];
+            if (!n || i < starts[lo] || i - starts[lo] >= n.length) return [];
             probe.setStart(n, i - starts[lo]);
             probe.setEnd(n, Math.min(j - starts[lo], n.length));
             return probe.getClientRects();

@@ -33,6 +33,7 @@
   p.note { margin: 0 0 16px; color: #556; max-width: 70ch; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
   .case { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 2px #0001; min-width: 0; }
+  h2 { font-size: 15px; margin: 24px 0 8px; }
   .case > b { display: block; font-size: 12px; color: #667; margin-bottom: 8px; font-weight: 600; }
   /* Black text on white, so the checks can find Chrome's own (red) caret in a screenshot. */
   input, textarea, [contenteditable] { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #ccd;
@@ -82,6 +83,36 @@
 שורה בעברית בתוך תיבה משמאל לימין.</textarea></div>
   <div class="case"><b>contenteditable, dir=rtl</b><div id="ce-rtl" contenteditable="true" dir="rtl">שלום <b>עולם</b> עם English ו-42 מספרים.</div></div>
   <div class="case"><b>contenteditable, ltr, with Hebrew</b><div id="ce-ltr" contenteditable="true">Hello <i>שלום עולם</i> and back to English.</div></div>
+</div>
+<h2>Explicit embeddings and isolates (typed bidi control characters)</h2>
+<div class="grid">
+  <div class="case"><b>LRE…PDF around Latin in an rtl input</b><input id="x-lre-rtl" dir="rtl" value="שלום &#x202A;abc עולם&#x202C; סוף"></div>
+  <div class="case"><b>LRO…PDF forcing Hebrew left to right</b><input id="x-lro-rtl" dir="rtl" value="&#x202D;שלום עולם&#x202C; abc"></div>
+  <div class="case"><b>RLO at the start of a plain input</b><input id="x-rlo-start" value="&#x202E;abc def"></div>
+  <div class="case"><b>RLI…PDI with Hebrew and digits, ltr</b><input id="x-rli-ltr" value="abc &#x2067;שלום 123&#x2069; def"></div>
+  <div class="case"><b>RLI…PDI around Latin and digits, ltr</b><input id="x-rli-latin" value="abc &#x2067;def 123&#x2069; ghi"></div>
+  <div class="case"><b>LRI…PDI around Latin and digits, rtl</b><input id="x-lri-rtl" dir="rtl" value="שלום &#x2066;abc 123&#x2069; עולם"></div>
+  <div class="case"><b>FSI…PDI starting with Hebrew, ltr</b><input id="x-fsi" value="abc &#x2068;שלום abc&#x2069; def"></div>
+  <div class="case"><b>FSI…PDI starting with Latin, rtl</b><input id="x-fsi-rtl" dir="rtl" value="שלום &#x2068;abc שלום&#x2069; עולם"></div>
+  <div class="case"><b>RLI never closed by a PDI</b><input id="x-unclosed-rli" value="abc &#x2067;שלום def"></div>
+</div>
+<h2>CSS unicode-bidi on fields and on spans in contenteditable</h2>
+<div class="grid">
+  <div class="case"><b>rtl input, unicode-bidi: bidi-override, Latin</b><input id="u-override-rtl" dir="rtl" style="unicode-bidi:bidi-override" value="abc def 123"></div>
+  <div class="case"><b>plain input, unicode-bidi: bidi-override, Hebrew</b><input id="u-override-ltr" style="unicode-bidi:bidi-override" value="שלום עולם abc"></div>
+  <div class="case"><b>rtl input, unicode-bidi: isolate-override</b><input id="u-isolate-override" dir="rtl" style="unicode-bidi:isolate-override" value="abc def"></div>
+  <div class="case"><b>contenteditable, ltr, with a span dir=rtl</b><div id="ce-dir-span-ltr" contenteditable="true">abc <span dir="rtl">שלום abc</span> def</div></div>
+  <div class="case"><b>contenteditable, span with bidi-override; direction: rtl</b><div id="ce-override" contenteditable="true">abc <span style="unicode-bidi:bidi-override;direction:rtl">def ghi</span> jkl</div></div>
+  <div class="case"><b>contenteditable, rtl, span with isolate-override; direction: ltr</b><div id="ce-isolate-override" contenteditable="true" dir="rtl">שלום <span style="unicode-bidi:isolate-override;direction:ltr">עולם abc</span> סוף</div></div>
+  <div class="case"><b>contenteditable, span with embed; direction: rtl</b><div id="ce-embed" contenteditable="true">abc <span style="unicode-bidi:embed;direction:rtl">def שלום 12</span> jkl</div></div>
+</div>
+<h2>Characters</h2>
+<div class="grid">
+  <div class="case"><b>Emoji, ZWJ families and flags, rtl</b><input id="s-emoji-rtl" dir="rtl" value="שלום 👨&#x200D;👩&#x200D;👧 עולם 🇮🇱 abc 👍🏽 סוף"></div>
+  <div class="case"><b>Regional-indicator letters, rtl</b><input id="s-regional" dir="rtl" value="שלום 🇦🇧 abc"></div>
+  <div class="case"><b>Brackets holding Latin and Hebrew (rule N0), ltr</b><input id="s-brackets-n0b" value="abc (abc שלום) שלום"></div>
+  <div class="case"><b>Password with Hebrew, rtl (the dots are neutral)</b><input id="t-password-rtl" type="password" dir="rtl" value="שלום abc"></div>
+  <div class="case"><b>contenteditable, rtl, brackets</b><div id="ce-brackets" contenteditable="true" dir="rtl">שלום (abc שלום) abc [x]</div></div>
 </div>
 <script>
   document.getElementById('native').onchange = (e) => {
