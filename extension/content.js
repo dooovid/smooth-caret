@@ -118,6 +118,7 @@
   let rainbowBase = null;
   let parseCtx = null;
   let graphemes = null;
+  let editableBidi = {};
   const probe = document.createRange();
 
   // ---------- overlay ----------
@@ -799,6 +800,579 @@
     return null;
   }
 
+  // ---------- right-to-left text ----------
+  //
+  // In plain left-to-right text a caret offset has one place: between the
+  // character before it and the one after. Where right-to-left text (Hebrew,
+  // Arabic...) meets left-to-right text, those two characters aren't next to
+  // each other on screen, so one offset has two places: after the character
+  // before it, or before the character after it, each in its own direction.
+  // Chrome picks one by the bidi levels of the text around it, mostly the
+  // side that runs in the line's own direction. Hebrew typed into a plain
+  // search box is the common case: the field is left-to-right, so at offset 0
+  // the caret sits at the left end of the line, while the first letter is at
+  // the right end of the Hebrew. Reading the character after the caret, as
+  // left-to-right text can, puts it a whole line of text away.
+  //
+  // So the caret needs bidi levels, which Chrome works out but doesn't share.
+  // bidiLevels() resolves them per the Unicode Bidirectional Algorithm (UAX #9),
+  // explicit embeddings and isolates included (typed as control characters, or
+  // set with CSS direction and unicode-bidi), and bidiCaretX() picks the side
+  // the way Chrome does. Text without a single
+  // right-to-left character, in a left-to-right field, never comes here.
+
+  // Right-to-left letters, and the controls that can turn left-to-right
+  // letters around (RLE, RLO, RLI, FSI).
+  const RTL_CHARS = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u200f\u061c\u202b\u202e\u2067\u2068]|[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+  const BIDI_TESTS = [
+    ['B', /[\n\r\x1c-\x1e\x85\u2029]/],
+    ['S', /[\t\x0b\x1f]/],
+    ['WS', /[ \f\u1680\u2000-\u200a\u2028\u205f\u3000]/],
+    ['LRE', /\u202a/], ['RLE', /\u202b/], ['PDF', /\u202c/], ['LRO', /\u202d/], ['RLO', /\u202e/],
+    ['LRI', /\u2066/], ['RLI', /\u2067/], ['FSI', /\u2068/], ['PDI', /\u2069/],
+    ['EN', /[0-9\xb2\xb3\xb9\u06f0-\u06f9\u2070\u2074-\u2079\u2080-\u2089\u2488-\u249b\uff10-\uff19]|[\u{1d7ce}-\u{1d7ff}]/u],
+    ['AN', /[\u0600-\u0605\u0660-\u0669\u066b\u066c\u06dd\u0890\u0891\u08e2]|[\u{10e60}-\u{10e7e}]/u],
+    ['ES', /[+\-\u207a\u207b\u208a\u208b\u2212\ufb29\ufe62\ufe63\uff0b\uff0d]/],
+    ['CS', /[,./:\xa0\u060c\u202f\u2044\ufe50\ufe52\ufe55\uff0c\uff0e\uff0f\uff1a]/],
+    ['ET', /[#$%\xa2-\xa5\xb0\xb1\u058f\u0609\u060a\u066a\u09f2\u09f3\u0e3f\u17db\u2030-\u2034\u20a0-\u20cf\u212e\u2213\ufe5f\ufe69\ufe6a\uff03-\uff05\uffe0\uffe1\uffe5\uffe6]/],
+    ['NSM', /[\p{Mn}\p{Me}]/u],
+    ['BN', /[\x00-\x08\x0e-\x1b\x7f-\x84\x86-\x9f\xad\u180e\u200b-\u200d\u2060-\u2064\u206a-\u206f\ufeff]/],
+    // Left-to-right marks, and symbols that are left-to-right though they
+    // aren't letters: circled letters and the regional indicators flags are
+    // made of.
+    ['L', /[\u200e\u24b6-\u24e9]|[\u{1f1e6}-\u{1f1ff}]/u],
+    ['AL', /[\u0600-\u07bf\u0860-\u08ff\ufb50-\ufdff\ufe70-\ufefc\u061c]|[\u{10d00}-\u{10d3f}\u{10f30}-\u{10f6f}\u{1ec70}-\u{1ecbf}\u{1ed00}-\u{1ed4f}\u{1ee00}-\u{1eeff}]/u],
+    ['R', /[\u0590-\u05ff\u07c0-\u085f\ufb1d-\ufb4f\u200f]|[\u{10800}-\u{10cff}\u{10d40}-\u{10f2f}\u{10f70}-\u{10fff}\u{1e800}-\u{1ec6f}\u{1ecc0}-\u{1ecff}\u{1ed50}-\u{1edff}\u{1ef00}-\u{1efff}]/u],
+    ['L', /[\p{L}\p{Mc}\p{Nd}\p{Nl}\p{Co}]/u],
+  ];
+
+  // Paired brackets (Bidi_Paired_Bracket), opening then closing. Both forms
+  // of the angle brackets count as one pair, as Unicode says.
+  const BRACKETS = new Map();
+  '()[]{}\u0f3a\u0f3b\u0f3c\u0f3d\u169b\u169c\u2045\u2046\u207d\u207e\u208d\u208e\u2308\u2309\u230a\u230b'
+    .concat('\u2329\u232a\u2768\u2769\u276a\u276b\u276c\u276d\u276e\u276f\u2770\u2771\u2772\u2773\u2774\u2775')
+    .concat('\u27c5\u27c6\u27e6\u27e7\u27e8\u27e9\u27ea\u27eb\u27ec\u27ed\u27ee\u27ef\u2983\u2984\u2985\u2986')
+    .concat('\u2987\u2988\u2989\u298a\u298b\u298c\u298d\u2990\u298f\u298e\u2991\u2992\u2993\u2994\u2995\u2996')
+    .concat('\u2997\u2998\u29d8\u29d9\u29da\u29db\u29fc\u29fd\u2e22\u2e23\u2e24\u2e25\u2e26\u2e27\u2e28\u2e29')
+    .concat('\u2e55\u2e56\u2e57\u2e58\u2e59\u2e5a\u2e5b\u2e5c\u3008\u3009\u300a\u300b\u300c\u300d\u300e\u300f')
+    .concat('\u3010\u3011\u3014\u3015\u3016\u3017\u3018\u3019\u301a\u301b\ufe59\ufe5a\ufe5b\ufe5c\ufe5d\ufe5e')
+    .concat('\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff5f\uff60\uff62\uff63')
+    .replace(/[^]{2}/g, (pair) => {
+      const id = pair === '\u2329\u232a' ? '\u3008' : pair[0];
+      BRACKETS.set(pair[0], { id, open: true });
+      BRACKETS.set(pair[1], { id, open: false });
+      return '';
+    });
+  BRACKETS.get('\u3008').id = BRACKETS.get('\u3009').id = '\u3008';
+
+  // Bidi classes of the ASCII characters, by code.
+  const ASCII_BIDI = Array.from({ length: 128 }, (_, c) => {
+    const ch = String.fromCharCode(c);
+    for (const [cls, re] of BIDI_TESTS) if (re.test(ch)) return cls;
+    return 'ON';
+  });
+
+  function bidiClass(ch) {
+    if (ch.length === 1 && ch.charCodeAt(0) < 128) return ASCII_BIDI[ch.charCodeAt(0)];
+    for (const [cls, re] of BIDI_TESTS) if (re.test(ch)) return cls;
+    return 'ON';
+  }
+
+  // Whether text needs the bidi path at all. Left-to-right text without a
+  // single right-to-left character lays out in logical order, as it always did.
+  function needsBidi(text, rtl) {
+    return rtl || RTL_CHARS.test(text);
+  }
+
+  // How a field or block sets the direction of its text, from its computed
+  // style: rtl, plaintext (each paragraph takes its direction from its first
+  // strong character, as unicode-bidi: plaintext does), and override ('L' or
+  // 'R' when unicode-bidi: bidi-override or isolate-override turns every
+  // character the block's way).
+  function paraStyle(cs) {
+    const rtl = cs.direction === 'rtl';
+    const ub = cs.getPropertyValue('unicode-bidi');
+    return { rtl, plaintext: /plaintext/.test(ub), override: /override/.test(ub) ? (rtl ? 'R' : 'L') : null };
+  }
+
+  // Bidi level of every UTF-16 unit in the paragraph of text holding offset
+  // k, laid out as `para` says (the rest of the array is left at 0).
+  function bidiLevels(text, k, para) {
+    const levels = new Uint8Array(text.length);
+    const start = text.lastIndexOf('\n', k - 1) + 1;
+    let end = text.indexOf('\n', k);
+    if (end < 0) end = text.length;
+    paragraphLevels(text, start, end, para, levels);
+    return levels;
+  }
+
+  const ISOLATES = { LRI: 1, RLI: 1, FSI: 1 };
+
+  const EMBEDS = { LRE: 1, RLE: 1, LRO: 1, RLO: 1 };
+
+  // The paragraph's characters (code points): where each starts in the text,
+  // its bidi class, and for each isolate initiator the matching PDI (BD9).
+  function paragraphChars(text, from, to) {
+    const at = [];
+    const types = [];
+    for (let i = from; i < to;) {
+      const cp = text.codePointAt(i);
+      const ch = String.fromCodePoint(cp);
+      at.push(i);
+      types.push(bidiClass(ch));
+      i += ch.length;
+    }
+    const pdi = new Int32Array(types.length).fill(-1);
+    const open = [];
+    types.forEach((t, i) => {
+      if (ISOLATES[t]) open.push(i);
+      else if (t === 'PDI' && open.length) pdi[open.pop()] = i;
+    });
+    return { at, types, pdi };
+  }
+
+  // P2, P3: the direction of the first strong character from i to end,
+  // skipping isolates; 0 (left to right), 1, or null if there's none.
+  function firstStrong(types, pdi, i, end) {
+    for (; i < end; i++) {
+      const t = types[i];
+      if (t === 'L') return 0;
+      if (t === 'R' || t === 'AL') return 1;
+      if (ISOLATES[t]) {
+        if (pdi[i] < 0) return null;
+        i = pdi[i];
+      }
+    }
+    return null;
+  }
+
+  // The Unicode Bidirectional Algorithm (UAX #9) for one paragraph, from
+  // explicit embeddings, overrides and isolates (X1-X10) to the levels (I1,
+  // I2, L1). Chrome runs ICU's, which this matches for what reaches a text
+  // field or an editable.
+  function paragraphLevels(text, from, to, para, levels) {
+    const { at, types, pdi } = paragraphChars(text, from, to);
+    const n = types.length;
+    let base = para.rtl ? 1 : 0;
+    if (para.plaintext) base = firstStrong(types, pdi, 0, n) ?? base;
+
+    // X1-X9: explicit levels. Embedding and override controls, and boundary
+    // neutrals (zero-width spaces, joiners...), are then left out of the rules.
+    const t = types.slice();
+    const lev = new Uint8Array(n);
+    const removed = new Uint8Array(n);
+    const stack = [{ level: base, override: para.override, isolate: false }];
+    let overflowIsolates = 0;
+    let overflowEmbeds = 0;
+    let validIsolates = 0;
+    const deeper = (level, rtl) => (rtl ? (level + 1) | 1 : (level + 2) & ~1);
+    for (let i = 0; i < n; i++) {
+      const ty = types[i];
+      const top = stack[stack.length - 1];
+      lev[i] = top.level;
+      if (EMBEDS[ty]) {
+        removed[i] = 1;
+        const level = deeper(top.level, ty[0] === 'R');
+        if (level <= 125 && !overflowIsolates && !overflowEmbeds) {
+          stack.push({ level, override: ty[2] === 'O' ? ty[0] : null, isolate: false });
+        } else if (!overflowIsolates) overflowEmbeds++;
+      } else if (ISOLATES[ty]) {
+        if (top.override) t[i] = top.override;
+        const rtl = ty === 'FSI' ? firstStrong(types, pdi, i + 1, pdi[i] < 0 ? n : pdi[i]) === 1 : ty === 'RLI';
+        const level = deeper(top.level, rtl);
+        if (level <= 125 && !overflowIsolates && !overflowEmbeds) {
+          validIsolates++;
+          stack.push({ level, override: null, isolate: true });
+        } else overflowIsolates++;
+      } else if (ty === 'PDI') {
+        if (overflowIsolates) overflowIsolates--;
+        else if (validIsolates) {
+          overflowEmbeds = 0;
+          while (!stack[stack.length - 1].isolate) stack.pop();
+          stack.pop();
+          validIsolates--;
+        }
+        const now = stack[stack.length - 1];
+        lev[i] = now.level;
+        if (now.override) t[i] = now.override;
+      } else if (ty === 'PDF') {
+        removed[i] = 1;
+        if (overflowIsolates) {
+          // nothing
+        } else if (overflowEmbeds) overflowEmbeds--;
+        else if (!top.isolate && stack.length > 1) stack.pop();
+      } else if (ty === 'BN') removed[i] = 1;
+      else if (top.override) t[i] = top.override;
+    }
+
+    // X10: runs of one level, chained across isolates into isolating run
+    // sequences, each resolved on its own.
+    const runs = [];
+    for (let i = 0, run = null; i < n; i++) {
+      if (removed[i]) continue;
+      if (run && lev[i] === lev[run[run.length - 1]]) run.push(i);
+      else runs.push((run = [i]));
+    }
+    const runAt = new Map(runs.map((r) => [r[0], r]));
+    const matched = new Set();
+    for (let i = 0; i < n; i++) if (ISOLATES[types[i]] && pdi[i] >= 0) matched.add(pdi[i]);
+    const prevLevel = (i) => {
+      for (let j = i - 1; j >= 0; j--) if (!removed[j]) return lev[j];
+      return base;
+    };
+    const nextLevel = (i) => {
+      for (let j = i + 1; j < n; j++) if (!removed[j]) return lev[j];
+      return base;
+    };
+    for (const run of runs) {
+      if (types[run[0]] === 'PDI' && matched.has(run[0])) continue;
+      const s = run.slice();
+      for (let last = s[s.length - 1]; ISOLATES[types[last]] && pdi[last] >= 0 && runAt.has(pdi[last]); last = s[s.length - 1]) {
+        s.push(...runAt.get(pdi[last]));
+      }
+      const level = lev[s[0]];
+      const last = s[s.length - 1];
+      const sos = Math.max(level, prevLevel(s[0])) & 1 ? 'R' : 'L';
+      const eos = Math.max(level, ISOLATES[types[last]] ? base : nextLevel(last)) & 1 ? 'R' : 'L';
+      resolveSequence(text, at, types, t, s, level, sos, eos);
+    }
+
+    // I1, I2: the levels.
+    const out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      if (removed[i]) continue;
+      const x = t[i];
+      out[i] = lev[i] & 1 ? lev[i] + (x === 'L' || x === 'EN' || x === 'AN' ? 1 : 0)
+        : lev[i] + (x === 'R' ? 1 : x === 'EN' || x === 'AN' ? 2 : 0);
+    }
+    // L1: tabs, and spaces (with isolate controls and removed characters)
+    // before a tab or the paragraph's end, go back to the paragraph's level.
+    for (let i = n - 1, trailing = true; i >= 0; i--) {
+      const o = types[i];
+      if (o === 'S') {
+        out[i] = base;
+        trailing = true;
+      } else if (trailing && (o === 'WS' || ISOLATES[o] || o === 'PDI' || removed[i])) out[i] = base;
+      else trailing = false;
+    }
+    // Removed characters take the level of the one after them, as in ICU.
+    for (let i = n - 1; i >= 0; i--) if (out[i] === undefined) out[i] = i + 1 < n ? out[i + 1] : base;
+    for (let i = 0; i < n; i++) {
+      levels[at[i]] = out[i];
+      if (i + 1 < n ? at[i + 1] - at[i] === 2 : to - at[i] === 2) levels[at[i] + 1] = out[i];
+    }
+  }
+
+  // W1-W7, N0-N2 on one isolating run sequence: s holds its characters'
+  // indexes, t their types, which this resolves in place.
+  function resolveSequence(text, at, types, t, s, level, sos, eos) {
+    const m = s.length;
+    const T = (j) => t[s[j]];
+    const set = (j, v) => { t[s[j]] = v; };
+    // W1: a nonspacing mark takes the type of the character before it.
+    for (let j = 0; j < m; j++) {
+      if (T(j) !== 'NSM') continue;
+      const p = j ? T(j - 1) : sos;
+      set(j, j && (ISOLATES[p] || p === 'PDI') ? 'ON' : p);
+    }
+    // W2: European digits after Arabic letters are Arabic digits.
+    // W3: Arabic letters count as right-to-left letters.
+    let strong = sos;
+    for (let j = 0; j < m; j++) {
+      const x = T(j);
+      if (x === 'L' || x === 'R' || x === 'AL') strong = x;
+      else if (x === 'EN' && strong === 'AL') set(j, 'AN');
+    }
+    for (let j = 0; j < m; j++) if (T(j) === 'AL') set(j, 'R');
+    // W4: one separator between two numbers of the same kind joins them.
+    for (let j = 1; j < m - 1; j++) {
+      const x = T(j);
+      const a = T(j - 1);
+      const b = T(j + 1);
+      if (x === 'ES' && a === 'EN' && b === 'EN') set(j, 'EN');
+      else if (x === 'CS' && (a === 'EN' || a === 'AN') && b === a) set(j, a);
+    }
+    // W5: terminators ($, %, °...) next to European digits go with them.
+    for (let j = 0; j < m; j++) {
+      if (T(j) !== 'ET') continue;
+      let e = j;
+      while (e < m && T(e) === 'ET') e++;
+      if ((j > 0 && T(j - 1) === 'EN') || (e < m && T(e) === 'EN')) for (let q = j; q < e; q++) set(q, 'EN');
+      j = e - 1;
+    }
+    // W6: the separators and terminators left over are neutral.
+    for (let j = 0; j < m; j++) if (T(j) === 'ES' || T(j) === 'ET' || T(j) === 'CS') set(j, 'ON');
+    // W7: European digits after left-to-right letters are left-to-right.
+    strong = sos;
+    for (let j = 0; j < m; j++) {
+      const x = T(j);
+      if (x === 'L' || x === 'R') strong = x;
+      else if (x === 'EN' && strong === 'L') set(j, 'L');
+    }
+    // N0: a pair of brackets takes the direction of the text inside it: the
+    // embedding's direction if any of it goes that way, else the other
+    // direction if the text before the pair goes that way too.
+    const e = level & 1 ? 'R' : 'L';
+    const dirOf = (x) => (x === 'L' ? 'L' : x === 'R' || x === 'EN' || x === 'AN' ? 'R' : null);
+    const pairs = [];
+    const open = [];
+    for (let j = 0; j < m; j++) {
+      if (T(j) !== 'ON') continue;
+      const br = BRACKETS.get(text[at[s[j]]]);
+      if (!br) continue;
+      if (br.open) {
+        if (open.length === 63) break;
+        open.push({ j, id: br.id });
+      } else {
+        for (let q = open.length - 1; q >= 0; q--) {
+          if (open[q].id !== br.id) continue;
+          pairs.push([open[q].j, j]);
+          open.length = q;
+          break;
+        }
+      }
+    }
+    pairs.sort((a, b) => a[0] - b[0]);
+    for (const [o, c] of pairs) {
+      let inside = null;
+      for (let j = o + 1; j < c; j++) {
+        const d = dirOf(T(j));
+        if (d === e) {
+          inside = e;
+          break;
+        }
+        if (d) inside = d;
+      }
+      if (!inside) continue;
+      let dir = e;
+      if (inside !== e) {
+        let before = sos;
+        for (let j = o - 1; j >= 0; j--) {
+          const d = dirOf(T(j));
+          if (d) {
+            before = d;
+            break;
+          }
+        }
+        if (before === inside) dir = inside;
+      }
+      for (const j of [o, c]) {
+        set(j, dir);
+        for (let q = j + 1; q < m && types[s[q]] === 'NSM'; q++) set(q, dir);
+      }
+    }
+    // N1, N2: a run of neutrals between two characters of the same direction
+    // (numbers count as right-to-left) takes that direction, otherwise the
+    // embedding's.
+    for (let j = 0; j < m; j++) {
+      if (dirOf(T(j))) continue;
+      let q = j;
+      while (q < m && !dirOf(T(q))) q++;
+      const before = j ? dirOf(T(j - 1)) : sos;
+      const after = q < m ? dirOf(T(q)) : eos;
+      for (let x = j; x < q; x++) set(x, before === after ? before : e);
+      j = q - 1;
+    }
+  }
+
+  // Where Chrome draws the caret at offset k of src.text, on the line through
+  // the rect `at`, or null if that line has no text to go by. `upstream` is
+  // the caret at the end of the line above a soft wrap. The x is in the
+  // coordinates of src.rects(i, j), which gives the rects of the text from i
+  // to j (in one text node).
+  //
+  // Chrome lays a line out as boxes, one per run of one bidi level, puts the
+  // caret on a side of one of them, then moves it per Blink's
+  // BidiAdjustment::AdjustForInlineCaretPositionResolution
+  // (third_party/blink/renderer/core/editing/bidi_adjustment.cc), which this
+  // follows step for step.
+  function bidiCaretX(src, k, at, upstream) {
+    const { text, levels } = src;
+    const mid = at.top + at.height / 2;
+    // The rect of the characters from i to j on this line: a rect, null if
+    // they have none (nothing drawn), false if they're on another line.
+    const rectOn = (i, j) => {
+      let any = false;
+      for (const q of src.rects(i, j)) {
+        if (q.height <= 0) continue;
+        any = true;
+        if (q.top <= mid && q.bottom >= mid) return q;
+      }
+      return any ? false : null;
+    };
+    const next = (i) => i + (isHigh(text.charCodeAt(i)) && i + 1 < text.length ? 2 : 1);
+    const prev = (i) => i - (i > 1 && isLow(text.charCodeAt(i - 1)) ? 2 : 1);
+
+    // The paragraph, and the part of it on this line.
+    const paraStart = text.lastIndexOf('\n', k - 1) + 1;
+    let paraEnd = text.indexOf('\n', k);
+    if (paraEnd < 0) paraEnd = text.length;
+    const base = src.base(k);
+    let ls = k;
+    let le = k;
+    if (src.oneLine) {
+      ls = paraStart;
+      le = paraEnd;
+    } else {
+      while (ls > paraStart && rectOn(prev(ls), ls) !== false) ls = prev(ls);
+      while (le < paraEnd && rectOn(le, next(le)) !== false) le = next(le);
+    }
+    // Where spaces collapse (a contenteditable with white-space: normal), the
+    // one at a soft wrap isn't drawn, though it has an empty rect on both lines.
+    if (src.collapse) while (ls < k && ls < le && isSpace(text, ls)) ls = next(ls);
+    if (ls === le) return null;
+
+    // Boxes: runs of one level, split where src.splits says (text node
+    // boundaries). Spaces before a soft wrap hang at the line's end, in a box
+    // of their own that keeps their level, unless they collapse.
+    let contentEnd = le;
+    if (le < paraEnd) while (contentEnd > ls && isSpace(text, contentEnd - 1)) contentEnd--;
+    const boxes = [];
+    for (let i = ls; i < contentEnd;) {
+      if (src.virtual && src.virtual.has(i)) {
+        i++;
+        continue;
+      }
+      let j = next(i);
+      while (j < contentEnd && levels[j] === levels[i] && !(src.splits && src.splits.has(j))) j = next(j);
+      boxes.push({ start: i, end: j, level: levels[i] });
+      i = j;
+    }
+    // Unicode's rule L2 puts the runs in visual order, left to right.
+    if (boxes.length > 1) {
+      let max = 0;
+      let min = Infinity;
+      for (const bx of boxes) {
+        max = Math.max(max, bx.level);
+        min = Math.min(min, bx.level);
+      }
+      for (let lv = max; lv >= (min | 1); lv--) {
+        for (let i = 0; i < boxes.length; i++) {
+          if (boxes[i].level < lv) continue;
+          let j = i;
+          while (j < boxes.length && boxes[j].level >= lv) j++;
+          boxes.splice(i, j - i, ...boxes.slice(i, j).reverse());
+          i = j;
+        }
+      }
+    }
+    const tail = [];
+    const hang = contentEnd < le && !src.collapse ? { start: contentEnd, end: le, level: levels[contentEnd] } : null;
+    if (hang) tail.push(hang);
+    if (le === paraEnd && paraEnd < text.length) tail.push({ start: le, end: le + 1, level: base, isBreak: true });
+    const line = base & 1 ? [...tail.reverse(), ...boxes] : [...boxes, ...tail];
+    let lineLeft = Infinity;
+    let lineRight = -Infinity;
+    for (const bx of line) {
+      if (bx.isBreak) continue;
+      let left = Infinity;
+      let right = -Infinity;
+      for (const q of src.rects(bx.start, bx.end)) {
+        if (q.height <= 0 || q.top > mid || q.bottom < mid) continue;
+        left = Math.min(left, q.left);
+        right = Math.max(right, q.right);
+      }
+      if (left > right) left = right = at.left;
+      bx.left = left;
+      bx.right = right;
+      lineLeft = Math.min(lineLeft, left);
+      lineRight = Math.max(lineRight, right);
+    }
+    for (const bx of line) if (bx.isBreak) bx.left = bx.right = base & 1 ? lineLeft : lineRight;
+
+    // The box and side the caret starts on. Inside a box there's nothing to
+    // adjust; at a boundary it takes the box after it, the one before it at a
+    // line's end or above a soft wrap. The spaces hanging at a wrap don't take
+    // the caret.
+    const ltr = (bx) => !(bx.level & 1);
+    const inside = line.find((bx) => !bx.isBreak && bx.start < k && k < bx.end);
+    if (inside) {
+      const q = rectOn(k, next(k));
+      if (q) return ltr(inside) ? q.left : q.right;
+    }
+    const after = line.find((bx) => !bx.isBreak && bx !== hang && bx.start === k);
+    const before = line.find((bx) => !bx.isBreak && bx.end === k);
+    const box = upstream ? before || after : after || before;
+    if (!box) return null;
+    const atLeft = (box === after) === ltr(box);
+
+    // BidiAdjustment, with the line as an array: d is the direction the
+    // adjustment traverses in (+1 rightwards from a left side, -1 leftwards
+    // from a right side).
+    const d = atLeft ? 1 : -1;
+    const lv = (i) => line[i].level;
+    const valid = (i) => (i >= 0 && i < line.length ? i : -1);
+    const step = (i, dir, skipBreaks) => {
+      let j = valid(i + dir);
+      while (skipBreaks && j >= 0 && line[j].isBreak) j = valid(j + dir);
+      return j;
+    };
+    // FindBoundaryOfEntireBidiRun: the last box from start on, going dir,
+    // with a level of at least `level`.
+    const entireRun = (start, level, dir, skipBreaks) => {
+      let last = start;
+      for (let j = step(start, dir, skipBreaks); j >= 0; j = step(j, dir, skipBreaks)) {
+        if (lv(j) < level) return last;
+        last = j;
+      }
+      return last;
+    };
+    const idx = line.indexOf(box);
+    const forwardSide = d > 0 ? 'right' : 'left';
+    const backwardSide = d > 0 ? 'left' : 'right';
+    let res = { i: idx, side: backwardSide };
+    if (ltr(box) === !(base & 1)) {
+      // AdjustForPrimaryDirectionAlgorithm
+      const b = step(idx, -d, false);
+      const startsOther = b < 0 || (d > 0
+        ? ltr(line[b]) === ltr(box) || lv(b) > box.level
+        : lv(b) >= box.level);
+      if (!startsOther) {
+        const level = lv(b);
+        let f = step(idx, d, false);
+        while (f >= 0 && lv(f) > level) f = step(f, d, false);
+        if (!(f >= 0 && lv(f) === level)) res = { i: entireRun(idx, level, -d, false), side: backwardSide };
+      }
+    } else {
+      const b = step(idx, -d, true);
+      if (b < 0 || lv(b) < box.level) {
+        // The backward side of a secondary run goes to the forward side of the whole run.
+        res = { i: entireRun(idx, box.level, d, true), side: forwardSide };
+      } else if (lv(b) > box.level) {
+        // The forward side of a "tertiary" run goes to its backward side.
+        let last = idx;
+        for (let j = step(idx, -d, true); j >= 0 && lv(j) > box.level; j = step(j, -d, true)) last = j;
+        res = { i: last, side: backwardSide };
+      }
+    }
+    return line[res.i][res.side];
+  }
+
+  function isHigh(c) {
+    return c >= 0xd800 && c <= 0xdbff;
+  }
+
+  function isLow(c) {
+    return c >= 0xdc00 && c <= 0xdfff;
+  }
+
+  function isSpace(text, i) {
+    if (i < 0 || i >= text.length) return false;
+    const cls = bidiClass(text[i]);
+    return cls === 'WS' || cls === 'S';
+  }
+
+  // The level of the paragraph holding offset k. With unicode-bidi: plaintext
+  // each paragraph takes it from its first strong character.
+  function paragraphBase(text, k, para) {
+    if (!para.plaintext) return para.rtl ? 1 : 0;
+    const start = text.lastIndexOf('\n', k - 1) + 1;
+    let end = text.indexOf('\n', k);
+    if (end < 0) end = text.length;
+    const { types, pdi } = paragraphChars(text, start, end);
+    return firstStrong(types, pdi, 0, types.length) ?? (para.rtl ? 1 : 0);
+  }
+
   // ---------- input / textarea ----------
 
   function styleSig(cs) {
@@ -822,15 +1396,17 @@
         st.cache = null;
       }
     }
-    if (!st.cache || value !== st.value || k !== st.k || tw !== st.tw || ch !== st.ch) {
+    const typed = st.hint === 'typed';
+    if (!st.cache || value !== st.value || k !== st.k || tw !== st.tw || ch !== st.ch || typed !== st.typed) {
+      st.typed = typed;
       st.value = value;
       st.k = k;
       st.tw = tw;
       st.ch = ch;
-      st.cache = layoutField(st.el, st.cs, value, k, box, tw);
+      st.cache = layoutField(st.el, st.cs, value, k, box, tw, typed);
     }
     const t = st.cache;
-    if (!t || !t.up || !st.hint) return t;
+    if (!t || !t.up || !st.hint || typed) return t;
     // At a soft wrap the end of one line and the start of the next are the
     // same offset. Chrome shows the end of the upper line after End/Cmd+Right
     // or a click to the right of it, so follow what the user just did.
@@ -934,7 +1510,7 @@
   // caret at offset k as {x, y, h} relative to the field's padding box,
   // ignoring scroll. At a soft wrap, `up` is the same caret drawn at the end
   // of the upper line.
-  function layoutField(el, cs, value, k, box, width) {
+  function layoutField(el, cs, value, k, box, width, typed) {
     const isInput = el.localName === 'input';
     const padL = num(cs.paddingLeft);
     const padT = num(cs.paddingTop);
@@ -971,14 +1547,51 @@
     const dy = isInput ? padT + (box.ch - padT - padB - m.height) / 2 : padT;
     const caret = { x: padL + (rtl ? r.right : r.left) - m.left, y: r.top - m.top + dy, h: r.height };
 
-    if (!isInput && k > 0 && text.charCodeAt(k - 1) !== 10) {
+    // The character before the caret, which may be the end of the line above.
+    let u = null;
+    if (k > 0 && text.charCodeAt(k - 1) !== 10) {
       const p = text.charCodeAt(k - 1);
       probe.setStart(mirrorText, k - (p >= 0xdc00 && p <= 0xdfff && k > 1 ? 2 : 1));
       probe.setEnd(mirrorText, k);
-      const u = lastRect(probe.getClientRects());
-      if (u && u.top + u.height / 2 < r.top) {
-        caret.up = { x: padL + (rtl ? u.left : u.right) - m.left, y: u.top - m.top + dy, h: u.height };
+      u = lastRect(probe.getClientRects());
+    }
+    const wrapped = !isInput && u && u.top + u.height / 2 < r.top;
+    if (wrapped) caret.up = { x: padL + (rtl ? u.left : u.right) - m.left, y: u.top - m.top + dy, h: u.height };
+
+    if (needsBidi(value, rtl)) {
+      // The mirror holds the stand-in zero-width space at k; the bidi math is
+      // done on the real text. A password's dots are neutral, unlike the
+      // letters standing in for them.
+      const shift = text.length - value.length;
+      const para = paraStyle(cs);
+      const bidiText = cs.getPropertyValue('-webkit-text-security') === 'none' ? value : value.replace(/x/g, '\u2022');
+      const src = {
+        text: bidiText,
+        levels: bidiLevels(bidiText, k, para),
+        base: (i) => paragraphBase(bidiText, i, para),
+        oneLine: isInput,
+        rects(i, j) {
+          probe.setStart(mirrorText, i < k ? i : i + shift);
+          probe.setEnd(mirrorText, j <= k ? j : j + shift);
+          return probe.getClientRects();
+        },
+      };
+      const x = bidiCaretX(src, k, r, typed);
+      if (x != null) caret.x = padL + x - m.left;
+      if (wrapped) {
+        const ux = bidiCaretX(src, k, u, true);
+        if (ux != null) caret.up.x = padL + ux - m.left;
       }
+    }
+    // Spaces at the end of a wrapped line hang past its edge, and so do
+    // spaces before a line break, but Chrome keeps the caret in the line box,
+    // against that edge (blink's caret_rect.cc).
+    if (!isInput && textareaWhiteSpace(cs) === 'pre-wrap' && (isSpace(value, k - 1) || isSpace(value, k))) {
+      const inside = (c) => {
+        c.x = padL + Math.max(0, Math.min(width - 1, c.x - padL));
+      };
+      inside(caret);
+      if (caret.up) inside(caret.up);
     }
     return caret;
   }
@@ -1257,7 +1870,7 @@
     const range = sel.getRangeAt(0);
     if (!range.collapsed) return SELECTED;
     if (!el.contains(range.startContainer)) return null;
-    const r = rangeCaret(range);
+    const r = rangeCaret(range, st.hint);
     if (!r) return null;
     return {
       x: (r.x - box.left) / box.sx - box.cl + box.sl,
@@ -1270,13 +1883,181 @@
   // nothing for ranges between elements (empty lines, next to <br> or images),
   // so those fall back to the neighbouring character or inline box. The page's
   // DOM is never touched; editors watch it closely.
-  function rangeCaret(range) {
-    const r = firstRect(range.getClientRects());
-    if (r) return { x: r.left, y: r.top, h: r.height };
+  function rangeCaret(range, hint) {
+    let r = firstRect(range.getClientRects());
+    const below = r && nextLine(range, r);
+    // At a soft wrap the range's rect is at the end of the line above, and
+    // Chrome draws the caret at the start of the next, unless End or a click
+    // to the right of the line above put it there (see fieldTarget).
+    if (below && hint !== 'end'
+      && !(hint && Math.abs(hint.y - r.top - r.height / 2) < Math.abs(hint.y - below.top - below.height / 2))) r = below;
+    const hangs = r && hangingBlock(range);
+    if (r) {
+      let x = editableBidiX(range, r, hint === 'typed') ?? r.left;
+      if (hangs) {
+        const b = hangs.getBoundingClientRect();
+        x = Math.max(b.left, Math.min(b.right - 1, x));
+      }
+      return { x, y: r.top, h: r.height };
+    }
     const node = range.startContainer;
     const off = range.startOffset;
     if (node.nodeType === Node.TEXT_NODE) return charEdge(node, off) || blockStart(node);
     return edgeOf(node.childNodes[off], false) || edgeOf(node.childNodes[off - 1], true) || blockStart(node);
+  }
+
+  // Spaces that wrap but aren't collapsed (pre-wrap) hang past the end of
+  // their line, and a range's rect with them, but Chrome keeps the caret
+  // inside the block's box (blink's caret_rect.cc). The block, when the caret
+  // is next to such a space; null otherwise.
+  function hangingBlock(range) {
+    const node = range.startContainer;
+    if (node.nodeType !== Node.TEXT_NODE) return null;
+    const off = range.startOffset;
+    if (!isSpace(node.data, off - 1) && !isSpace(node.data, off)) return null;
+    let block = node.parentElement;
+    while (block && block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+    if (!block) return null;
+    const cs = getComputedStyle(block);
+    const hangs = /pre-wrap/.test(cs.whiteSpace)
+      || (cs.getPropertyValue('white-space-collapse') === 'preserve' && cs.getPropertyValue('text-wrap-mode') === 'wrap');
+    return hangs ? block : null;
+  }
+
+  // Where a line wraps without a space to collapse (after a hyphen, between
+  // two ideographs, after hanging spaces), a collapsed range there has the
+  // rect at the end of the line, and the character after it is on the next.
+  // A rect at the start of that line then, or null.
+  function nextLine(range, r) {
+    const node = range.startContainer;
+    const off = range.startOffset;
+    if (node.nodeType !== Node.TEXT_NODE || off >= node.length || node.data[off] === '\n') return null;
+    probe.setStart(node, off);
+    probe.setEnd(node, off + (isHigh(node.data.charCodeAt(off)) && off + 1 < node.length ? 2 : 1));
+    const q = firstRect(probe.getClientRects());
+    if (!q || q.top < r.top + r.height / 2) return null;
+    return { left: q.left, right: q.left, top: q.top, bottom: q.bottom, width: 0, height: q.height };
+  }
+
+  // Where right-to-left text meets left-to-right text, a collapsed range has a
+  // rect on each side, and Chrome draws the caret at one of them by the bidi
+  // rules (see bidiCaretX). The text is that of the block holding the caret,
+  // where a paragraph's bidi levels come from. null when there's no
+  // right-to-left text, and the range's own rect is right.
+  function editableBidiX(range, r, typed) {
+    const node = range.startContainer;
+    if (node.nodeType !== Node.TEXT_NODE) return null;
+    let block = node.parentElement;
+    while (block && block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+    if (!block) return null;
+    const cs = getComputedStyle(block);
+    const rtl = cs.direction === 'rtl';
+    const all = block.textContent;
+    if (!needsBidi(all, rtl) && !bidiMarkup(block, node)) return null;
+    // This runs every frame, so the answer is kept, as an offset from the
+    // range's rect, until the text, the caret or the layout changes.
+    const key = `${range.startOffset}|${typed}|${rtl}|${r.width}|${r.height}|${block.clientWidth}|${all}`;
+    if (editableBidi.node === node && editableBidi.key === key) return editableBidi.dx == null ? null : r.left + editableBidi.dx;
+    const x = editableBidiLayout(range, r, node, block, cs, typed);
+    editableBidi = { node, key, dx: x == null ? null : x - r.left };
+    return x;
+  }
+
+  // Whether elements in the block can turn text around although it has no
+  // right-to-left characters: an element around the caret that's
+  // right-to-left or sets unicode-bidi, or one in the block that likely does.
+  function bidiMarkup(block, node) {
+    for (let e = node.parentElement; e && e !== block; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.direction === 'rtl' || s.unicodeBidi !== 'normal') return true;
+    }
+    return !!block.querySelector('[dir], bdi, bdo, [style*="direction"], [style*="unicode-bidi"]');
+  }
+
+  // The bidi controls an inline element's direction and unicode-bidi amount
+  // to (CSS Writing Modes, 2.4.2), as Chrome adds them to the text it lays out.
+  function bidiControls(cs) {
+    const r = cs.direction === 'rtl';
+    switch (cs.unicodeBidi) {
+      case 'embed': return [r ? '\u202b' : '\u202a', '\u202c'];
+      case 'isolate': return [r ? '\u2067' : '\u2066', '\u2069'];
+      case 'bidi-override': return [r ? '\u202e' : '\u202d', '\u202c'];
+      case 'isolate-override': return [r ? '\u2067\u202e' : '\u2066\u202d', '\u202c\u2069'];
+      case 'plaintext': return ['\u2068', '\u2069'];
+      default: return ['', ''];
+    }
+  }
+
+  function editableBidiLayout(range, r, node, block, cs, typed) {
+    // The block's text, nested blocks left out, with <br> as a newline and
+    // the bidi controls inline elements amount to. Those aren't in any text
+    // node, so they take no room and no caret stops at them.
+    const keepBreaks = /pre/.test(cs.whiteSpace) || /preserve|break/.test(cs.getPropertyValue('white-space-collapse'));
+    const nodes = [];
+    const starts = [];
+    const splits = new Set();
+    const virtual = new Set();
+    let text = '';
+    let k = -1;
+    const add = (controls) => {
+      for (const c of controls) {
+        splits.add(text.length);
+        virtual.add(text.length);
+        text += c;
+        splits.add(text.length);
+      }
+    };
+    const walk = (parent) => {
+      for (let n = parent.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === Node.TEXT_NODE) {
+          if (n === node) k = text.length + range.startOffset;
+          nodes.push(n);
+          starts.push(text.length);
+          splits.add(text.length);
+          text += keepBreaks ? n.data : n.data.replace(/[\n\r]/g, ' ');
+        } else if (n.nodeType === Node.ELEMENT_NODE) {
+          if (n.localName === 'br') {
+            text += '\n';
+            continue;
+          }
+          const ecs = getComputedStyle(n);
+          if (ecs.display === 'contents') walk(n);
+          else if (ecs.display.startsWith('inline')) {
+            const [open, close] = bidiControls(ecs);
+            add(open);
+            walk(n);
+            add(close);
+          }
+        }
+      }
+    };
+    walk(block);
+    if (k < 0) return null;
+    const para = paraStyle(cs);
+    const wsc = cs.getPropertyValue('white-space-collapse');
+    const src = {
+      text,
+      levels: bidiLevels(text, k, para),
+      base: (i) => paragraphBase(text, i, para),
+      splits,
+      virtual,
+      collapse: wsc ? /^collapse|preserve-breaks/.test(wsc) : !/pre(-wrap)?$|break-spaces/.test(cs.whiteSpace),
+      rects(i, j) {
+        let lo = 0;
+        let hi = starts.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (starts[mid] <= i) lo = mid;
+          else hi = mid - 1;
+        }
+        const n = nodes[lo];
+        if (!n || i < starts[lo] || i - starts[lo] >= n.length) return [];
+        probe.setStart(n, i - starts[lo]);
+        probe.setEnd(n, Math.min(j - starts[lo], n.length));
+        return probe.getClientRects();
+      },
+    };
+    return bidiCaretX(src, k, r, typed);
   }
 
   function charEdge(text, off) {
@@ -1319,9 +2100,10 @@
     const right = b.right - num(cs.borderRightWidth) - num(cs.paddingRight);
     const align = cs.textAlign;
     const rtl = cs.direction === 'rtl';
-    let x = left + num(cs.textIndent);
+    const indent = num(cs.textIndent);
+    let x = left + indent;
     if (align === 'center') x = (left + right) / 2;
-    else if (align === 'right' || (align === 'end' && !rtl) || ((align === 'start' || align === 'left') && rtl)) x = right;
+    else if (align === 'right' || align === '-webkit-right' || (rtl ? align === 'start' || align === 'justify' : align === 'end')) x = right - indent;
     return { x, y: b.top + num(cs.borderTopWidth) + num(cs.paddingTop) + (lh - h) / 2, h };
   }
 
@@ -1380,6 +2162,7 @@
       const vx = box.left + box.sx * (box.cl + st.pos.x - box.sl) - w / 2;
       const vy = box.top + box.sy * (box.ct + st.pos.y - box.st);
       const ch = st.pos.h * box.sy;
+      st.drawn = { y: vy, h: ch };
       // Everything is drawn relative to the anchored host. While only the page
       // or a scroll container moves, these numbers stay the same, so nothing
       // gets rewritten and Chrome's scrolling carries the caret by itself.
@@ -1627,7 +2410,11 @@
     if (!active) return;
     const mac = /Mac/.test(navigator.platform);
     const end = e.key === 'End' || (mac && e.metaKey && e.key === 'ArrowRight') || (mac && e.ctrlKey && e.key === 'e');
-    active.hint = end ? 'end' : null;
+    // Up and Down keep the caret on the line they move to, even where that
+    // line ends in a soft wrap: aim one line above or below the caret.
+    const dir = e.metaKey || e.altKey || e.shiftKey ? 0 : e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    const d = active.drawn;
+    active.hint = end ? 'end' : dir && d ? { y: d.y + d.h / 2 + dir * d.h } : null;
   }, true);
   const pointerHint = (e) => {
     if (active && (e.type === 'pointerdown' || e.buttons) && e.composedPath().includes(active.el)) {
@@ -1665,6 +2452,10 @@
   // Text from an input method only counts once it's committed.
   addEventListener('input', (e) => {
     if (email && !e.isComposing) emailHolds();
+    // Where typed or deleted text meets text of the other direction, Chrome
+    // keeps the caret against the text before it (upstream), where moving
+    // the caret or setting it from script puts it against the text after.
+    if (active && /^(insert|delete)/.test(e.inputType) && e.inputType !== 'insertParagraph' && e.inputType !== 'insertLineBreak') active.hint = 'typed';
   }, true);
   addEventListener('compositionend', () => {
     if (email) emailHolds();
