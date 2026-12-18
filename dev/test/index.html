@@ -851,6 +851,12 @@ And here.</textarea></div></div>
     const lPass = makeStacked('position:relative', 'position:relative;z-index:12');
     check('position:relative with z-index:auto lets inner z-index 12 through', !lPass.topLayer && lPass.zIndex === 12, lPass);
 
+    for (const type of ['inline-size', 'size']) {
+      const layer = makeStacked('container-type:' + type, 'position:fixed;top:0;z-index:999;background:white');
+      check('fixed header keeps z-index 999 inside container-type: ' + type,
+        !layer.topLayer && layer.zIndex === 999, layer);
+    }
+
     // Modal dialog promotes overlay to top layer, and leaving restores normal layer.
     const dlg = document.getElementById('dlg');
     const dlgInput = document.getElementById('dlg-input');

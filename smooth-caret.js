@@ -367,7 +367,6 @@
         if (cs.offsetPath && cs.offsetPath !== 'none') return true;
         if (cs.viewTransitionName && cs.viewTransitionName !== 'none') return true;
         if (/\b(layout|paint|strict|content)\b/.test(cs.contain)) return true;
-        if (/\b(size|inline-size)\b/.test(cs.containerType || '')) return true;
         if (cs.contentVisibility === 'auto' || cs.contentVisibility === 'hidden') return true;
         if (cs.willChange !== 'auto'
           && /\b(opacity|transform|scale|rotate|translate|filter|backdrop-filter|perspective|clip-path|mask|mask-image|mix-blend-mode|isolation|contain|offset-path)\b/.test(cs.willChange)) {
