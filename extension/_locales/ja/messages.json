@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor：入力中になめらかに動くカーソル",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "どのサイトでもなめらかなカーソル。入力するとテキストカーソルが Microsoft Word のようにすっと動きます。速さ・太さ・色を調整できます。",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

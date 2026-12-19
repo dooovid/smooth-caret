@@ -1,0 +1,29 @@
+Smooth Caret dà a ogni sito un cursore fluido. Quando scrivi, fai clic o usi le frecce, il cursore di testo scivola nella nuova posizione, come in Microsoft Word, invece di saltarci.
+
+FUNZIONA OVUNQUE SCRIVI
+• Caselle di ricerca, moduli e commenti
+• Aree di testo, anche con righe lunghe
+• Editor avanzati: email, chat, note e app di scrittura
+• Google Docs, con la stessa scorrevolezza, spessore e colore
+• Campi dentro iframe, shadow DOM e finestre di dialogo
+• Testo da destra a sinistra e misto: arabo, ebraico, persiano
+
+COME PIACE A TE
+Apri il popup nella barra degli strumenti e prova ogni modifica dal vivo nel campo di prova:
+• Scorrimento: quanto ci mette ad arrivare, da istantaneo a lento e morbido
+• Andamento: Ease Out, Ease In & Out, Spring o Linear
+• Spessore: da 1 a 6 pixel, più spesso e più visibile
+• Colore: qualsiasi colore e opacità, un contagocce, o Match text per mantenere il colore di ogni sito
+• Rainbow: passa tra le tonalità alla velocità che scegli
+• Lampeggio attivo o no
+• Spegnilo su un sito, o ovunque, con un solo interruttore
+
+NON TI INTRALCIA
+• Chiede al browser esattamente dove stai scrivendo, quindi si allinea alla perfezione, anche con margini insoliti, elementi ridimensionati, scorrimento e righe a capo.
+• Quando scorri la pagina, segue il testo. Scivola solo quando si sposta davvero.
+• Gli editor di codice disegnano il proprio, quindi li lascia stare.
+
+PRIVATO
+Smooth Caret funziona interamente nel tuo browser. Non raccoglie e non invia nulla: niente account, niente statistiche, nessuna richiesta di rete. Salva solo le tue impostazioni. Nei campi password misura punti segnaposto invece della tua password.
+
+Open source: https://github.com/dooovid/smooth-caret

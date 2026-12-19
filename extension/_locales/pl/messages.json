@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: płynny kursor podczas pisania",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Płynny kursor na każdej stronie: kursor tekstowy sunie przy pisaniu, jak w Microsoft Word. Ustaw szybkość, grubość i kolor.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

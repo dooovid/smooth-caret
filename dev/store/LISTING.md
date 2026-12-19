@@ -8,49 +8,22 @@ Upload `dev/store/smooth-caret-<version>.zip`, made by `dev/package.sh`.
 
 ## Store listing tab
 
-**Title** and **summary** come from `extension/manifest.json` and can't be edited in the dashboard:
+**Title** and **summary** come from the package, in `extension/_locales/<language>/messages.json` (`appName`, `appDesc`), and can't be edited in the dashboard. In English:
 
-- Title: `Smooth Caret – Smooth Typing Cursor for Any Site`
-- Summary: `Smooth typing on any website: your text cursor glides as you type, like in Microsoft Word. Set its speed, easing and color.`
+- Title: `Smooth Caret – Smooth Cursor & Typing Animation for Any Site`
+- Summary: `A smooth cursor for every website: your text cursor glides as you type, like in Microsoft Word. Set its speed, width and color.`
 
-The title leads with the brand and then the words people search for ("smooth typing", "cursor"). The store's keyword-spam rule (Yellow Argon) rejects lists of sites or brands, and any keyword repeated more than 5 times. So the description names kinds of fields instead of sites, and mentions Word once, as a comparison.
+Most people search for "smooth cursor" (it's what competing extensions are called), not "caret". So the title keeps the brand first, then has "Smooth Cursor" as an exact phrase. The description says "cursor" throughout and explains "caret" once. Don't make "Smooth Cursor" the brand itself: that's competitors' name, and the store treats copying one as misleading. Every translated title keeps "Smooth Caret – Smooth Cursor" in English, for people who search in English whatever their language, and adds the phrase in that language.
 
-**Description**
+The store's keyword-spam rule (Yellow Argon) rejects lists of sites or brands, and any keyword repeated more than 5 times. So the descriptions name kinds of fields instead of sites, mention Word once as a comparison, and use the word for "cursor" at most 3 times. Limits: title 75 characters, summary 132.
 
-```text
-Smooth Caret brings smooth typing to every website. Your text cursor glides to each new spot as you type, click or use the arrow keys, the way it does in Microsoft Word, instead of jumping there.
+**Description**, one file per language in `dev/store/descriptions/` (`en.txt` for English). Paste each into that language's Description box.
 
-WORKS WHEREVER YOU TYPE
-• Search boxes, forms and comment fields
-• Textareas, long wrapped text included
-• Rich editors: email, chat, notes and writing apps
-• Google Docs, with the same glide, width and color settings
-• Fields inside iframes, shadow DOM and dialogs
-
-MAKE IT YOURS
-Open the toolbar popup and try every change live in its test field:
-• Glide: how long the caret takes to arrive, from instant to slow and floaty
-• Easing: Ease Out, Ease In & Out, Spring or Linear
-• Width: 1 to 6 pixels
-• Color: any color and opacity, an eyedropper, or Match text to keep each site's own color
-• Rainbow: cycles through the hues at the speed you pick
-• Blink on or off
-• Turn it off on one site, or everywhere, with a single switch
-
-STAYS OUT OF THE WAY
-• It asks the browser exactly where you're typing, so it lines up perfectly, even with unusual padding, scaled elements, scrolling and wrapped lines.
-• Scrolling carries the cursor with the text. Only real movement glides.
-• Code editors draw their own cursor, so it leaves those alone.
-
-PRIVATE
-Smooth Caret runs entirely in your browser. It collects nothing and sends nothing: no accounts, no analytics, no network requests. The only thing it stores is your settings. In password fields it measures placeholder dots instead of your password.
-
-Open source: https://github.com/dooovid/smooth-caret
-```
+**Languages.** The package has 17: `en` (default), `es`, `pt_BR`, `fr`, `de`, `it`, `ru`, `pl`, `tr`, `ja`, `ko`, `zh_CN`, `id`, `vi`, `ar`, `he`, `fa`. Once the zip with `_locales` is uploaded, the Store listing tab has a language menu at the top. Pick each language and paste its `descriptions/<code>.txt`. Screenshots and promo tiles are shared by all languages unless you add per-language ones. Only the listing is translated: the popup is still in English, which is why the descriptions keep its setting names (Ease Out, Match text, Rainbow) in English. To change the copy, edit those `messages.json` and `.txt` files directly, within the limits above.
 
 **Category:** Functionality & UI (under Make Chrome Yours)
 
-**Language:** English
+**Language:** English (the default; the other languages come from the package)
 
 **Graphic assets** (all in `dev/store/`)
 

@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: مکان‌نمای روان هنگام تایپ",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "مکان‌نمای روان در همه سایت‌ها: مکان‌نمای متن هنگام تایپ مثل Microsoft Word می‌لغزد. سرعت، ضخامت و رنگ را تنظیم کنید.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

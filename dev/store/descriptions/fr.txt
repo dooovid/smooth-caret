@@ -1,0 +1,29 @@
+Smooth Caret donne à chaque site un curseur fluide. Quand vous tapez, cliquez ou utilisez les flèches, le curseur de texte glisse jusqu'à sa nouvelle place, comme dans Microsoft Word, au lieu d'y sauter.
+
+FONCTIONNE PARTOUT OÙ VOUS ÉCRIVEZ
+• Barres de recherche, formulaires et commentaires
+• Zones de texte, même avec de longues lignes
+• Éditeurs riches : e-mail, chat, notes et applis d'écriture
+• Google Docs, avec le même glissement, la même épaisseur et la même couleur
+• Champs dans des iframes, le shadow DOM et des boîtes de dialogue
+• Texte de droite à gauche et mixte : arabe, hébreu, persan
+
+À VOTRE GOÛT
+Ouvrez la fenêtre de la barre d'outils et essayez chaque réglage en direct dans son champ de test :
+• Glissement : le temps qu'il met à arriver, de l'instantané au lent et flottant
+• Accélération : Ease Out, Ease In & Out, Spring ou Linear
+• Épaisseur : de 1 à 6 pixels, plus épais et plus visible
+• Couleur : n'importe quelle couleur et opacité, une pipette, ou Match text pour garder la couleur de chaque site
+• Rainbow : parcourt les teintes à la vitesse choisie
+• Clignotement activé ou non
+• Désactivez-le sur un site, ou partout, d'un seul interrupteur
+
+DISCRET
+• Il demande au navigateur où vous écrivez exactement, donc il s'aligne parfaitement, même avec des marges inhabituelles, des éléments mis à l'échelle, du défilement et des retours à la ligne.
+• Au défilement, il suit le texte. Il ne glisse que lors d'un vrai déplacement.
+• Les éditeurs de code dessinent le leur, il les laisse donc tranquilles.
+
+PRIVÉ
+Smooth Caret fonctionne entièrement dans votre navigateur. Il ne collecte et n'envoie rien : pas de compte, pas de statistiques, aucune requête réseau. Il n'enregistre que vos réglages. Dans les champs de mot de passe, il mesure des points de remplacement au lieu de votre mot de passe.
+
+Open source : https://github.com/dooovid/smooth-caret

@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: cursor suave al escribir",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Cursor suave en cualquier web: el cursor de texto se desliza al escribir, como en Microsoft Word. Elige velocidad, grosor y color.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

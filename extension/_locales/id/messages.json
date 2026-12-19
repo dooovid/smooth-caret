@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: kursor halus saat mengetik",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Kursor halus di semua situs: kursor teks meluncur saat mengetik, seperti di Microsoft Word. Atur kecepatan, ketebalan, dan warna.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

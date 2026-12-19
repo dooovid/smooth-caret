@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor：打字时平滑移动的光标",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "在任何网站上使用平滑光标：打字时，文本光标会像在 Microsoft Word 中一样平滑滑动。可调整速度、粗细和颜色。",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

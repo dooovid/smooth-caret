@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: cursore fluido mentre scrivi",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Cursore fluido su ogni sito: il cursore di testo scivola mentre scrivi, come in Microsoft Word. Scegli velocità, spessore e colore.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}

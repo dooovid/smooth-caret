@@ -1,0 +1,29 @@
+Smooth Caret her siteye akıcı bir imleç getirir. Yazarken, tıklarken ya da ok tuşlarını kullanırken metin imleci yeni yerine atlamak yerine Microsoft Word'deki gibi kayarak gider.
+
+YAZDIĞINIZ HER YERDE ÇALIŞIR
+• Arama kutuları, formlar ve yorum alanları
+• Metin alanları, uzun satırlar dahil
+• Zengin metin editörleri: e-posta, sohbet, not ve yazı uygulamaları
+• Google Docs, aynı kayma, kalınlık ve renk ayarlarıyla
+• iframe, shadow DOM ve iletişim kutuları içindeki alanlar
+• Sağdan sola ve karışık metin: Arapça, İbranice, Farsça
+
+SİZE GÖRE
+Araç çubuğundaki pencereyi açın ve her değişikliği test alanında canlı deneyin:
+• Kayma: yerine ne kadar sürede vardığı, anında olandan yavaş ve yumuşağa
+• Hareket eğrisi: Ease Out, Ease In & Out, Spring veya Linear
+• Kalınlık: 1 ile 6 piksel arası, daha kalın ve daha kolay görünür
+• Renk: her renk ve opaklık, damlalık veya her sitenin kendi rengini korumak için Match text
+• Rainbow: seçtiğiniz hızda renkler arasında döner
+• Yanıp sönme açık veya kapalı
+• Tek bir sitede ya da her yerde, tek bir anahtarla kapatın
+
+YOLUNUZA ÇIKMAZ
+• Nereye yazdığınızı doğrudan tarayıcıya sorar, bu yüzden alışılmadık boşluklarda, ölçeklenmiş öğelerde, kaydırmada ve satır kaydırmada bile tam yerinde durur.
+• Sayfayı kaydırınca metinle birlikte hareket eder. Yalnızca gerçek yer değişikliğinde kayar.
+• Kod editörleri kendi imleçlerini çizer, o yüzden onlara dokunmaz.
+
+GİZLİ
+Smooth Caret tamamen tarayıcınızda çalışır. Hiçbir şey toplamaz, hiçbir şey göndermez: hesap yok, analiz yok, ağ isteği yok. Yalnızca ayarlarınızı saklar. Şifre alanlarında şifrenizi değil, yer tutucu noktaları ölçer.
+
+Açık kaynak: https://github.com/dooovid/smooth-caret

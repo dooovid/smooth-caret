@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: con trỏ mượt khi gõ phím",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Con trỏ mượt trên mọi trang web: con trỏ văn bản lướt đi khi bạn gõ, như trong Microsoft Word. Chỉnh tốc độ, độ dày và màu sắc.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  }
+}
