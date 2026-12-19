@@ -554,6 +554,28 @@
         }
       }
 
+      // focusin and focusout don't leave a shadow tree when focus only moves
+      // inside it: from the document's side the host had focus before and after.
+      // So every shadow root on the way to the focused element gets its own
+      // listeners, once. Focus coming into a host from outside does reach the
+      // window's listeners, so evaluate() gets here before any move inside it.
+      // (LinkedIn's chat: Send takes focus from the message box, the page gives
+      // it back, and nothing outside the shadow root hears either.)
+      const watchedRoots = new WeakSet();
+      function watchShadowFocus() {
+        let el = document.activeElement;
+        for (;;) {
+          const root = el && shadowOf(el);
+          if (!root) return;
+          if (!watchedRoots.has(root)) {
+            watchedRoots.add(root);
+            root.addEventListener('focusin', () => evaluate(), true);
+            root.addEventListener('focusout', () => queueMicrotask(evaluate), true);
+          }
+          el = root.activeElement;
+        }
+      }
+
       function kindOf(el) {
         if (!el) return null;
         const tag = el.localName;
@@ -610,6 +632,7 @@
       }
 
       function evaluate() {
+        watchShadowFocus();
         const focused = deepActive();
         // Focus has left the email field, or we've been switched off. Losing
         // window focus doesn't count: the field still has focus inside the page.

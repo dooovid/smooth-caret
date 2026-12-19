@@ -769,6 +769,62 @@ And here.</textarea></div></div>
     return ok ? { passed: 1, failed: [] } : { passed: 0, failed: [{ name, before, after }] };
   };
 
+  // Focus that moves only inside a shadow root fires no focusin or focusout
+  // outside it. On LinkedIn's chat (in a shadow root), Send takes focus from
+  // the message box and the page gives it back: the caret went away with the
+  // first move and, up to 1.0.11, didn't come back with the second.
+  window.runShadowFocusChecks = async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const passed = [];
+    const failed = [];
+    const check = (name, ok, detail) => (ok ? passed.push(name) : failed.push({ name, detail: String(detail) }));
+    const away = document.getElementById('plain');
+    for (const mode of ['open', 'closed']) {
+      const host = document.createElement('div');
+      host.className = 'case';
+      document.querySelector('.grid').append(host);
+      const root = host.attachShadow({ mode });
+      root.innerHTML = '<div contenteditable>message box</div><button>Send</button><div></div>';
+      const [box, send, nestedHost] = root.children;
+      const nested = nestedHost.attachShadow({ mode });
+      nested.innerHTML = '<input value="nested field"><button>Nested</button>';
+      const [field, nestedButton] = nested.children;
+      host.scrollIntoView({ block: 'center' });
+      const settle = async () => {
+        await frame();
+        await frame();
+      };
+
+      away.focus();
+      await settle();
+      box.focus();
+      await settle();
+      check(mode + ': takes over a contenteditable in the root', __smoothCaretDebug.active === box, __smoothCaretDebug.active);
+      send.focus();
+      await settle();
+      check(mode + ': lets go when a button in the same root takes focus', __smoothCaretDebug.active !== box, __smoothCaretDebug.active);
+      box.focus();
+      check(mode + ': takes over again when the page gives focus back', __smoothCaretDebug.active === box, __smoothCaretDebug.active);
+      await settle();
+      check(mode + ': and keeps it on the next frames', __smoothCaretDebug.active === box, __smoothCaretDebug.active);
+
+      field.focus();
+      await settle();
+      check(mode + ': takes over a field in a nested root', __smoothCaretDebug.active === field, __smoothCaretDebug.active);
+      nestedButton.focus();
+      await settle();
+      check(mode + ': lets go for a button in the nested root', __smoothCaretDebug.active !== field, __smoothCaretDebug.active);
+      field.focus();
+      check(mode + ': takes over the nested field again', __smoothCaretDebug.active === field, __smoothCaretDebug.active);
+
+      away.focus();
+      await settle();
+      check(mode + ': lets go when focus leaves the host', __smoothCaretDebug.active === away, __smoothCaretDebug.active);
+      host.remove();
+    }
+    return { passed: passed.length, failed };
+  };
+
   // claude.ai's message box hides the browser's caret and draws its own. The
   // extension used to take that for an editor like CodeMirror and stay out, so
   // there was no smooth caret on claude.ai at all. Up to 1.0.6, the browser's
