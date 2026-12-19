@@ -6,5 +6,119 @@
   "appDesc": {
     "message": "在任何网站上使用平滑光标：打字时，文本光标会像在 Microsoft Word 中一样平滑滑动。可调整速度、粗细和颜色。",
     "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "zh-CN"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "动效"
+  },
+  "tabColor": {
+    "message": "颜色"
+  },
+  "tryPlaceholder": {
+    "message": "在这里输入试试…"
+  },
+  "enabledTitle": {
+    "message": "开启或关闭 Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "已启用"
+  },
+  "glide": {
+    "message": "滑动"
+  },
+  "glideDurationMs": {
+    "message": "滑动时长（毫秒）"
+  },
+  "glideDuration": {
+    "message": "滑动时长"
+  },
+  "dragHint": {
+    "message": "左右拖动调整，或点击输入"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "缓动"
+  },
+  "easeOut": {
+    "message": "缓出"
+  },
+  "easeInOut": {
+    "message": "缓入缓出"
+  },
+  "spring": {
+    "message": "弹簧"
+  },
+  "linear": {
+    "message": "线性"
+  },
+  "width": {
+    "message": "粗细"
+  },
+  "widthPx": {
+    "message": "光标粗细（像素）"
+  },
+  "widthLabel": {
+    "message": "光标粗细"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "闪烁"
+  },
+  "hexColor": {
+    "message": "十六进制颜色"
+  },
+  "pickColor": {
+    "message": "从屏幕取色"
+  },
+  "matchText": {
+    "message": "跟随文字"
+  },
+  "saturationBrightness": {
+    "message": "饱和度和亮度"
+  },
+  "hue": {
+    "message": "色相"
+  },
+  "opacity": {
+    "message": "不透明度"
+  },
+  "rainbow": {
+    "message": "彩虹"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "rainbowSpeed": {
+    "message": "彩虹速度"
+  },
+  "siteOn": {
+    "message": "在 $SITE$ 上启用",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "在$FILES$中启用",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "本地文件"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "本地文件"
   }
 }

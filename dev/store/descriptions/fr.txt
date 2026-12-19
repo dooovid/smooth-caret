@@ -11,10 +11,10 @@ FONCTIONNE PARTOUT OÙ VOUS ÉCRIVEZ
 À VOTRE GOÛT
 Ouvrez la fenêtre de la barre d'outils et essayez chaque réglage en direct dans son champ de test :
 • Glissement : le temps qu'il met à arriver, de l'instantané au lent et flottant
-• Accélération : Ease Out, Ease In & Out, Spring ou Linear
+• Accélération : Fin douce, Début et fin, Ressort ou Linéaire
 • Épaisseur : de 1 à 6 pixels, plus épais et plus visible
-• Couleur : n'importe quelle couleur et opacité, une pipette, ou Match text pour garder la couleur de chaque site
-• Rainbow : parcourt les teintes à la vitesse choisie
+• Couleur : n'importe quelle couleur et opacité, une pipette, ou « Suit le texte » pour garder la couleur de chaque site
+• Arc-en-ciel : parcourt les teintes à la vitesse choisie
 • Clignotement activé ou non
 • Désactivez-le sur un site, ou partout, d'un seul interrupteur
 

@@ -11,10 +11,10 @@ FUNCIONA ONDE VOCÊ DIGITA
 DO SEU JEITO
 Abra o pop-up na barra de ferramentas e teste cada ajuste ao vivo no campo de teste:
 • Deslize: quanto tempo leva para chegar, de instantâneo a lento e flutuante
-• Suavização: Ease Out, Ease In & Out, Spring ou Linear
+• Suavização: Fim suave, Início e fim, Mola ou Linear
 • Espessura: de 1 a 6 pixels, mais grosso e fácil de ver
-• Cor: qualquer cor e opacidade, conta-gotas, ou Match text para manter a cor de cada site
-• Rainbow: percorre as cores na velocidade que você escolher
+• Cor: qualquer cor e opacidade, conta-gotas, ou “Cor do texto” para manter a cor de cada site
+• Arco-íris: percorre as cores na velocidade que você escolher
 • Piscar ligado ou desligado
 • Desligue em um site, ou em todos, com um único botão
 

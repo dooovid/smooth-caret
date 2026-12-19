@@ -11,10 +11,10 @@ BERFUNGSI DI MANA PUN ANDA MENGETIK
 SESUAI SELERA
 Buka popup di toolbar dan coba setiap perubahan langsung di kolom ujinya:
 • Luncuran: berapa lama sampai tujuan, dari instan hingga pelan dan lembut
-• Easing: Ease Out, Ease In & Out, Spring, atau Linear
+• Kurva gerak: Akhir halus, Awal & akhir, Pegas, atau Linear
 • Ketebalan: 1 sampai 6 piksel, lebih tebal dan mudah dilihat
-• Warna: warna dan opasitas apa saja, pipet warna, atau Match text agar warna tiap situs tetap
-• Rainbow: berganti warna dengan kecepatan pilihan Anda
+• Warna: warna dan opasitas apa saja, pipet warna, atau “Ikuti teks” agar warna tiap situs tetap
+• Pelangi: berganti warna dengan kecepatan pilihan Anda
 • Kedip aktif atau nonaktif
 • Matikan di satu situs, atau di mana saja, dengan satu tombol
 

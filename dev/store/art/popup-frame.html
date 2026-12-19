@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Popup</title>
+<script src="../../test/i18n-stub.js"></script>
 <script>
   // The real extension/popup.html with chrome.* stubbed, for the store images.
   // Settings come from the query string: ?tab=color&s={"colorMode":"custom"}.
+  // ?lang=ja shows it in that language.
   // ?click=<selector> clicks that control once the popup has opened.
   // Needs Chrome's --allow-file-access-from-files to read the popup over file://.
   const q = new URLSearchParams(location.search);
@@ -20,6 +22,7 @@
       onChanged: { addListener() {} },
     },
     tabs: { query: (_, cb) => cb([{ url: `https://${q.get('site') || 'github.com'}/` }]) },
+    i18n: smoothCaretI18n('../../../extension/', q.get('lang') || 'en'),
   };
   const xhr = new XMLHttpRequest();
   xhr.open('GET', '../../../extension/popup.html', false);

@@ -11,10 +11,10 @@ HOẠT ĐỘNG Ở MỌI NƠI BẠN GÕ
 THEO Ý BẠN
 Mở cửa sổ trên thanh công cụ và thử từng thay đổi ngay trong ô thử nghiệm:
 • Lướt: mất bao lâu để tới nơi, từ tức thì đến chậm và nhẹ nhàng
-• Kiểu chuyển động: Ease Out, Ease In & Out, Spring hoặc Linear
+• Kiểu chuyển động: Êm ở cuối, Êm hai đầu, Lò xo hoặc Tuyến tính
 • Độ dày: 1 đến 6 pixel, dày hơn và dễ nhìn hơn
-• Màu: mọi màu và độ trong suốt, công cụ hút màu, hoặc Match text để giữ màu riêng của từng trang
-• Rainbow: đổi sắc màu theo tốc độ bạn chọn
+• Màu: mọi màu và độ trong suốt, công cụ hút màu, hoặc “Màu chữ” để giữ màu riêng của từng trang
+• Cầu vồng: đổi sắc màu theo tốc độ bạn chọn
 • Bật hoặc tắt nhấp nháy
 • Tắt trên một trang, hoặc mọi nơi, chỉ bằng một công tắc
 

@@ -6,5 +6,119 @@
   "appDesc": {
     "message": "Con trỏ mượt trên mọi trang web: con trỏ văn bản lướt đi khi bạn gõ, như trong Microsoft Word. Chỉnh tốc độ, độ dày và màu sắc.",
     "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "vi"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Chuyển động"
+  },
+  "tabColor": {
+    "message": "Màu"
+  },
+  "tryPlaceholder": {
+    "message": "Gõ vào đây để thử…"
+  },
+  "enabledTitle": {
+    "message": "Bật hoặc tắt Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "Đã bật"
+  },
+  "glide": {
+    "message": "Lướt"
+  },
+  "glideDurationMs": {
+    "message": "Thời gian lướt (mili giây)"
+  },
+  "glideDuration": {
+    "message": "Thời gian lướt"
+  },
+  "dragHint": {
+    "message": "Kéo sang ngang để chỉnh, hoặc nhấp để nhập"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "Kiểu chuyển động"
+  },
+  "easeOut": {
+    "message": "Êm ở cuối"
+  },
+  "easeInOut": {
+    "message": "Êm hai đầu"
+  },
+  "spring": {
+    "message": "Lò xo"
+  },
+  "linear": {
+    "message": "Tuyến tính"
+  },
+  "width": {
+    "message": "Độ dày"
+  },
+  "widthPx": {
+    "message": "Độ dày con trỏ (pixel)"
+  },
+  "widthLabel": {
+    "message": "Độ dày con trỏ"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "Nhấp nháy"
+  },
+  "hexColor": {
+    "message": "Mã màu hex"
+  },
+  "pickColor": {
+    "message": "Lấy màu từ màn hình"
+  },
+  "matchText": {
+    "message": "Màu chữ"
+  },
+  "saturationBrightness": {
+    "message": "Độ bão hòa và độ sáng"
+  },
+  "hue": {
+    "message": "Sắc độ"
+  },
+  "opacity": {
+    "message": "Độ mờ đục"
+  },
+  "rainbow": {
+    "message": "Cầu vồng"
+  },
+  "speed": {
+    "message": "Tốc độ"
+  },
+  "rainbowSpeed": {
+    "message": "Tốc độ cầu vồng"
+  },
+  "siteOn": {
+    "message": "Trên $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "Cho $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "tệp cục bộ"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "tệp cục bộ"
   }
 }

@@ -6,5 +6,119 @@
   "appDesc": {
     "message": "סמן חלק בכל אתר: סמן הטקסט גולש תוך כדי הקלדה, כמו ב-Microsoft Word, גם בעברית. כוונו מהירות, עובי וצבע.",
     "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "he"
+  },
+  "dir": {
+    "message": "rtl"
+  },
+  "tabMotion": {
+    "message": "תנועה"
+  },
+  "tabColor": {
+    "message": "צבע"
+  },
+  "tryPlaceholder": {
+    "message": "הקלידו כאן כדי לנסות…"
+  },
+  "enabledTitle": {
+    "message": "הפעלה או כיבוי של Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "מופעל"
+  },
+  "glide": {
+    "message": "גלישה"
+  },
+  "glideDurationMs": {
+    "message": "משך הגלישה באלפיות שנייה"
+  },
+  "glideDuration": {
+    "message": "משך הגלישה"
+  },
+  "dragHint": {
+    "message": "גררו הצידה כדי לכוונן, או לחצו כדי להקליד"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "סוג תנועה"
+  },
+  "easeOut": {
+    "message": "האטה"
+  },
+  "easeInOut": {
+    "message": "האצה והאטה"
+  },
+  "spring": {
+    "message": "קפיץ"
+  },
+  "linear": {
+    "message": "ליניארי"
+  },
+  "width": {
+    "message": "עובי"
+  },
+  "widthPx": {
+    "message": "עובי הסמן בפיקסלים"
+  },
+  "widthLabel": {
+    "message": "עובי הסמן"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "הבהוב"
+  },
+  "hexColor": {
+    "message": "צבע הקסדצימלי"
+  },
+  "pickColor": {
+    "message": "דגימת צבע מהמסך"
+  },
+  "matchText": {
+    "message": "צבע הטקסט"
+  },
+  "saturationBrightness": {
+    "message": "רוויה ובהירות"
+  },
+  "hue": {
+    "message": "גוון"
+  },
+  "opacity": {
+    "message": "אטימות"
+  },
+  "rainbow": {
+    "message": "קשת בענן"
+  },
+  "speed": {
+    "message": "מהירות"
+  },
+  "rainbowSpeed": {
+    "message": "מהירות הקשת"
+  },
+  "siteOn": {
+    "message": "ב-$SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "ב$FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "קבצים מקומיים"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "קבצים מקומיים"
   }
 }

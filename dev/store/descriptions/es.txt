@@ -11,10 +11,10 @@ FUNCIONA DONDE ESCRIBAS
 A TU GUSTO
 Abre la ventana de la barra de herramientas y prueba cada cambio en directo en su campo de prueba:
 • Deslizamiento: cuánto tarda en llegar, de instantáneo a lento y flotante
-• Suavizado: Ease Out, Ease In & Out, Spring o Linear
+• Suavizado: Final suave, Inicio y final, Resorte o Lineal
 • Grosor: de 1 a 6 píxeles, más grueso y fácil de ver
-• Color: cualquier color y opacidad, cuentagotas, o Match text para usar el color de cada sitio
-• Rainbow: recorre los tonos a la velocidad que elijas
+• Color: cualquier color y opacidad, cuentagotas, o «Del texto» para usar el color de cada sitio
+• Arcoíris: recorre los tonos a la velocidad que elijas
 • Parpadeo activado o desactivado
 • Apágalo en un sitio, o en todos, con un solo interruptor
 

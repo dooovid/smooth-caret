@@ -11,10 +11,10 @@ DZIAŁA WSZĘDZIE, GDZIE PISZESZ
 PO SWOJEMU
 Otwórz okienko z paska narzędzi i wypróbuj każdą zmianę na żywo w polu testowym:
 • Przesuwanie: ile czasu zajmuje dotarcie, od natychmiast po wolno i miękko
-• Wygładzanie: Ease Out, Ease In & Out, Spring lub Linear
+• Wygładzanie: „Na końcu”, „Obustronne”, „Sprężyna” lub „Liniowe”
 • Grubość: od 1 do 6 pikseli, grubszy i lepiej widoczny
-• Kolor: dowolny kolor i przezroczystość, pipeta lub Match text, by zachować kolor każdej strony
-• Rainbow: przechodzi przez odcienie w wybranym tempie
+• Kolor: dowolny kolor i przezroczystość, pipeta lub „Jak tekst”, by zachować kolor każdej strony
+• Tęcza: przechodzi przez odcienie w wybranym tempie
 • Miganie włączone lub wyłączone
 • Wyłącz na jednej stronie albo wszędzie jednym przełącznikiem
 

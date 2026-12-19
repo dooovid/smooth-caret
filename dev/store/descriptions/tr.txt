@@ -11,10 +11,10 @@ YAZDIĞINIZ HER YERDE ÇALIŞIR
 SİZE GÖRE
 Araç çubuğundaki pencereyi açın ve her değişikliği test alanında canlı deneyin:
 • Kayma: yerine ne kadar sürede vardığı, anında olandan yavaş ve yumuşağa
-• Hareket eğrisi: Ease Out, Ease In & Out, Spring veya Linear
+• Hareket eğrisi: Sonda yavaş, Uçlarda yavaş, Yay veya Doğrusal
 • Kalınlık: 1 ile 6 piksel arası, daha kalın ve daha kolay görünür
-• Renk: her renk ve opaklık, damlalık veya her sitenin kendi rengini korumak için Match text
-• Rainbow: seçtiğiniz hızda renkler arasında döner
+• Renk: her renk ve opaklık, damlalık veya her sitenin kendi rengini korumak için “Metin rengi”
+• Gökkuşağı: seçtiğiniz hızda renkler arasında döner
 • Yanıp sönme açık veya kapalı
 • Tek bir sitede ya da her yerde, tek bir anahtarla kapatın
 

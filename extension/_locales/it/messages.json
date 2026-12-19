@@ -6,5 +6,119 @@
   "appDesc": {
     "message": "Cursore fluido su ogni sito: il cursore di testo scivola mentre scrivi, come in Microsoft Word. Scegli velocità, spessore e colore.",
     "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "it"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Movimento"
+  },
+  "tabColor": {
+    "message": "Colore"
+  },
+  "tryPlaceholder": {
+    "message": "Scrivi qui per provarlo…"
+  },
+  "enabledTitle": {
+    "message": "Attiva o disattiva Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "Attivo"
+  },
+  "glide": {
+    "message": "Scorrimento"
+  },
+  "glideDurationMs": {
+    "message": "Durata dello scorrimento in millisecondi"
+  },
+  "glideDuration": {
+    "message": "Durata dello scorrimento"
+  },
+  "dragHint": {
+    "message": "Trascina di lato per regolare, o fai clic per scrivere"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "Andamento"
+  },
+  "easeOut": {
+    "message": "Fine morbida"
+  },
+  "easeInOut": {
+    "message": "Inizio e fine"
+  },
+  "spring": {
+    "message": "Molla"
+  },
+  "linear": {
+    "message": "Lineare"
+  },
+  "width": {
+    "message": "Spessore"
+  },
+  "widthPx": {
+    "message": "Spessore del cursore in pixel"
+  },
+  "widthLabel": {
+    "message": "Spessore del cursore"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "Lampeggio"
+  },
+  "hexColor": {
+    "message": "Colore esadecimale"
+  },
+  "pickColor": {
+    "message": "Preleva un colore dallo schermo"
+  },
+  "matchText": {
+    "message": "Dal testo"
+  },
+  "saturationBrightness": {
+    "message": "Saturazione e luminosità"
+  },
+  "hue": {
+    "message": "Tonalità"
+  },
+  "opacity": {
+    "message": "Opacità"
+  },
+  "rainbow": {
+    "message": "Arcobaleno"
+  },
+  "speed": {
+    "message": "Velocità"
+  },
+  "rainbowSpeed": {
+    "message": "Velocità dell’arcobaleno"
+  },
+  "siteOn": {
+    "message": "Su $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "Per i $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "file locali"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "file locali"
   }
 }

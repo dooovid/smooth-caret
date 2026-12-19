@@ -11,10 +11,10 @@ FUNKTIONIERT ÜBERALL, WO DU SCHREIBST
 GANZ NACH DEINEM GESCHMACK
 Öffne das Popup in der Symbolleiste und probiere jede Änderung live im Testfeld aus:
 • Gleiten: wie lange er braucht, von sofort bis langsam und schwebend
-• Easing: Ease Out, Ease In & Out, Spring oder Linear
+• Easing: Sanftes Ende, Anfang & Ende, Feder oder Linear
 • Breite: 1 bis 6 Pixel, dicker und besser sichtbar
-• Farbe: jede Farbe und Deckkraft, eine Pipette oder Match text, um die Farbe der jeweiligen Seite zu behalten
-• Rainbow: läuft im gewählten Tempo durch die Farbtöne
+• Farbe: jede Farbe und Deckkraft, eine Pipette oder „Textfarbe“, um die Farbe der jeweiligen Seite zu behalten
+• Regenbogen: läuft im gewählten Tempo durch die Farbtöne
 • Blinken an oder aus
 • Auf einer Seite oder überall mit einem Schalter ausschalten
 

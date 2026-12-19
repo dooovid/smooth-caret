@@ -11,10 +11,10 @@ FUNZIONA OVUNQUE SCRIVI
 COME PIACE A TE
 Apri il popup nella barra degli strumenti e prova ogni modifica dal vivo nel campo di prova:
 • Scorrimento: quanto ci mette ad arrivare, da istantaneo a lento e morbido
-• Andamento: Ease Out, Ease In & Out, Spring o Linear
+• Andamento: Fine morbida, Inizio e fine, Molla o Lineare
 • Spessore: da 1 a 6 pixel, più spesso e più visibile
-• Colore: qualsiasi colore e opacità, un contagocce, o Match text per mantenere il colore di ogni sito
-• Rainbow: passa tra le tonalità alla velocità che scegli
+• Colore: qualsiasi colore e opacità, un contagocce, o «Dal testo» per mantenere il colore di ogni sito
+• Arcobaleno: passa tra le tonalità alla velocità che scegli
 • Lampeggio attivo o no
 • Spegnilo su un sito, o ovunque, con un solo interruttore
 

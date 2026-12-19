@@ -10,6 +10,10 @@
 //   refocusTarget()     the field to hand focus back to after a control is
 //                       clicked, so its caret stays up; or null
 //   remember            { get(key), set(key, value) } for small UI state
+//   msg(key, sub)       optional; the translated message for key, as
+//                       chrome.i18n.getMessage gives it, or '' for none. Without
+//                       it (the injected build) the UI keeps the English that's
+//                       in the markup.
 //   ready()             optional; called once, when the UI is fit to show.
 //                       The first time on a browser version that's after the
 //                       GPU warm-up (see warmUp). After that it's as soon as
@@ -36,6 +40,26 @@ function mountSmoothCaretUI(scope, env) {
   const ui = scope.querySelector('.ui');
   const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
   const mod1 = (n) => ((n % 1) + 1) % 1;
+
+  // ---------- language ----------
+
+  // The markup is in English. Each data-i18n names the message for an
+  // element's text, and data-i18n-title (and so on) the one for an attribute.
+  // A missing message leaves the English. The direction comes from the
+  // translation itself (its "dir" message), not the browser's language: a
+  // browser in a right-to-left language this has no translation for shows
+  // the English, which stays left-to-right.
+  const msg = (key, sub) => env.msg?.(key, sub) || '';
+  ui.lang = msg('lang') || 'en';
+  ui.dir = msg('dir') === 'rtl' ? 'rtl' : 'ltr';
+  const rtl = ui.dir === 'rtl';
+  for (const el of ui.querySelectorAll('[data-i18n]')) el.textContent = msg(el.dataset.i18n) || el.textContent;
+  for (const attr of ['title', 'aria-label', 'placeholder']) {
+    for (const el of ui.querySelectorAll(`[data-i18n-${attr}]`)) {
+      const text = msg(el.getAttribute(`data-i18n-${attr}`));
+      if (text) el.setAttribute(attr, text);
+    }
+  }
 
   // How far round the hue wheel the rainbow is right now, 0..1. It runs off the
   // wall clock, so the UI and every caret show the same color at the same
@@ -183,7 +207,8 @@ function mountSmoothCaretUI(scope, env) {
         const done = new AbortController();
         chip.setPointerCapture(e.pointerId);
         chip.addEventListener('pointermove', (ev) => {
-          const dx = ev.clientX - x0;
+          // Toward the end the slider fills from: right, or left in right-to-left.
+          const dx = (ev.clientX - x0) * (rtl ? -1 : 1);
           if (!scrubbing && Math.abs(dx) < 3) return;
           scrubbing = true;
           chip.classList.add('scrubbing');
@@ -722,8 +747,13 @@ function mountSmoothCaretUI(scope, env) {
   function renderSite() {
     $('site_row').hidden = site === null;
     if (site === null) return;
-    const name = site.replace(/^www\./, '') || 'local files';
+    const name = site.replace(/^www\./, '') || msg('localFiles') || 'local files';
+    // "On <site>", with the site's name in a span of its own (dimmer, and cut
+    // short with an ellipsis if it's long), wherever the language puts it.
+    const SLOT = '\uE000';
+    const [before, after = ''] = (msg(site ? 'siteOn' : 'localFilesOn', SLOT) || `On ${SLOT}`).split(SLOT);
     $('site_name').textContent = name;
+    $('site_label').replaceChildren(before, $('site_name'), after);
     $('site_row').title = name;
     $('site').checked = !settings.disabledSites.includes(site);
   }
@@ -852,7 +882,7 @@ function mountSmoothCaretUI(scope, env) {
         const box = document.createElement('i');
         box.style.filter = `blur(${px}px)`;
         if (solid) box.className = 'solid';
-        else box.textContent = 'Glide';
+        else box.textContent = $('duration').querySelector('.label').textContent;
         warmup.append(box);
       }
     }
