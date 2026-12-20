@@ -1,0 +1,158 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor & Typing Animation for Any Site",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "A smooth cursor for every website: your text cursor glides as you type, like in Microsoft Word. Set its speed, width and color.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "en",
+    "description": "BCP 47 language tag of this translation, set as the popup's lang attribute. Not shown."
+  },
+  "dir": {
+    "message": "ltr",
+    "description": "\"ltr\" or \"rtl\": the writing direction of this translation. Not shown."
+  },
+  "tabMotion": {
+    "message": "Motion",
+    "description": "Popup tab with the glide, easing, width and blink settings."
+  },
+  "tabColor": {
+    "message": "Color",
+    "description": "Popup tab with the color settings."
+  },
+  "tryPlaceholder": {
+    "message": "Type here to feel it…",
+    "description": "Placeholder of the test field at the top of the popup."
+  },
+  "enabledTitle": {
+    "message": "Turn Smooth Caret on or off",
+    "description": "Tooltip of the master on/off switch."
+  },
+  "enabledLabel": {
+    "message": "Enabled",
+    "description": "Screen reader label of the master on/off switch."
+  },
+  "glide": {
+    "message": "Glide",
+    "description": "Setting: how long the caret takes to glide to its new place. Short: shares a row with the value."
+  },
+  "glideDurationMs": {
+    "message": "Glide duration in milliseconds",
+    "description": "Screen reader label of the glide time's number field."
+  },
+  "glideDuration": {
+    "message": "Glide duration",
+    "description": "Screen reader label of the glide time's slider."
+  },
+  "dragHint": {
+    "message": "Drag sideways to adjust, or click to type",
+    "description": "Tooltip of the number next to a slider."
+  },
+  "unitMs": {
+    "message": "ms",
+    "description": "Milliseconds, after the glide time."
+  },
+  "easing": {
+    "message": "Easing",
+    "description": "Setting: the shape of the glide's speed curve."
+  },
+  "easeOut": {
+    "message": "Ease Out",
+    "description": "Easing choice: starts fast and slows down at the end. At most about 100px at 12.5px."
+  },
+  "easeInOut": {
+    "message": "Ease In & Out",
+    "description": "Easing choice: speeds up, then slows down. At most about 100px at 12.5px."
+  },
+  "spring": {
+    "message": "Spring",
+    "description": "Easing choice: overshoots a little and settles, like a spring."
+  },
+  "linear": {
+    "message": "Linear",
+    "description": "Easing choice: constant speed."
+  },
+  "width": {
+    "message": "Width",
+    "description": "Setting: the caret's thickness."
+  },
+  "widthPx": {
+    "message": "Caret width in pixels",
+    "description": "Screen reader label of the width's number field."
+  },
+  "widthLabel": {
+    "message": "Caret width",
+    "description": "Screen reader label of the width slider."
+  },
+  "unitPx": {
+    "message": "px",
+    "description": "Pixels, after the width."
+  },
+  "blink": {
+    "message": "Blink",
+    "description": "Switch: the caret blinks while idle."
+  },
+  "hexColor": {
+    "message": "Hex color",
+    "description": "Screen reader label of the hex color field."
+  },
+  "pickColor": {
+    "message": "Pick a color from the screen",
+    "description": "Tooltip of the eyedropper button."
+  },
+  "matchText": {
+    "message": "Match text",
+    "description": "Switch: the caret takes the color of the text it's in. Short: shares a row with the color field."
+  },
+  "saturationBrightness": {
+    "message": "Saturation and brightness",
+    "description": "Screen reader label of the color field."
+  },
+  "hue": {
+    "message": "Hue",
+    "description": "Screen reader label of the hue slider."
+  },
+  "opacity": {
+    "message": "Opacity",
+    "description": "Screen reader label of the opacity slider."
+  },
+  "rainbow": {
+    "message": "Rainbow",
+    "description": "Switch: the caret cycles through the hues."
+  },
+  "speed": {
+    "message": "Speed",
+    "description": "Label of the rainbow speed slider, next to the Rainbow switch. Very short."
+  },
+  "rainbowSpeed": {
+    "message": "Rainbow speed",
+    "description": "Screen reader label of the rainbow speed slider."
+  },
+  "siteOn": {
+    "message": "On $SITE$",
+    "description": "Switch at the bottom: Smooth Caret is on for the current site. $SITE$ is its hostname, shown dimmer and cut short if it's long.",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "On $FILES$",
+    "description": "Like siteOn, on a local file (file://). $FILES$ is the localFiles message, shown dimmer.",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "local files"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "local files",
+    "description": "Put into localFilesOn."
+  }
+}

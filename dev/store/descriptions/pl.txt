@@ -1,0 +1,29 @@
+Smooth Caret daje każdej stronie płynny kursor. Gdy piszesz, klikasz albo używasz strzałek, kursor tekstowy płynnie przesuwa się na nowe miejsce, jak w Microsoft Word, zamiast tam przeskakiwać.
+
+DZIAŁA WSZĘDZIE, GDZIE PISZESZ
+• Wyszukiwarki, formularze i komentarze
+• Pola tekstowe, także z długimi zawijanymi wierszami
+• Edytory tekstu sformatowanego: poczta, czaty, notatki i aplikacje do pisania
+• Google Docs, z tym samym przesuwaniem, grubością i kolorem
+• Pola w ramkach iframe, shadow DOM i oknach dialogowych
+• Tekst od prawej do lewej i mieszany: arabski, hebrajski, perski
+
+PO SWOJEMU
+Otwórz okienko z paska narzędzi i wypróbuj każdą zmianę na żywo w polu testowym:
+• Przesuwanie: ile czasu zajmuje dotarcie, od natychmiast po wolno i miękko
+• Wygładzanie: „Na końcu”, „Obustronne”, „Sprężyna” lub „Liniowe”
+• Grubość: od 1 do 6 pikseli, grubszy i lepiej widoczny
+• Kolor: dowolny kolor i przezroczystość, pipeta lub „Jak tekst”, by zachować kolor każdej strony
+• Tęcza: przechodzi przez odcienie w wybranym tempie
+• Miganie włączone lub wyłączone
+• Wyłącz na jednej stronie albo wszędzie jednym przełącznikiem
+
+NIE PRZESZKADZA
+• Pyta przeglądarkę, gdzie dokładnie piszesz, więc trafia idealnie, nawet przy nietypowych odstępach, skalowanych elementach, przewijaniu i zawijaniu wierszy.
+• Przy przewijaniu przesuwa się razem z tekstem. Płynny ruch jest tylko przy prawdziwej zmianie miejsca.
+• Edytory kodu rysują własny, więc ich nie rusza.
+
+PRYWATNIE
+Smooth Caret działa w całości w Twojej przeglądarce. Niczego nie zbiera i niczego nie wysyła: bez kont, bez analityki, bez zapytań sieciowych. Zapisuje tylko Twoje ustawienia. W polach haseł mierzy kropki zastępcze, a nie Twoje hasło.
+
+Otwarty kod: https://github.com/dooovid/smooth-caret

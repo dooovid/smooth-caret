@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: cursor suave al escribir",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Cursor suave en cualquier web: el cursor de texto se desliza al escribir, como en Microsoft Word. Elige velocidad, grosor y color.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "es"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Movimiento"
+  },
+  "tabColor": {
+    "message": "Color"
+  },
+  "tryPlaceholder": {
+    "message": "Escribe aquí para probarlo…"
+  },
+  "enabledTitle": {
+    "message": "Activar o desactivar Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "Activado"
+  },
+  "glide": {
+    "message": "Deslizamiento"
+  },
+  "glideDurationMs": {
+    "message": "Duración del deslizamiento en milisegundos"
+  },
+  "glideDuration": {
+    "message": "Duración del deslizamiento"
+  },
+  "dragHint": {
+    "message": "Arrastra hacia los lados para ajustar o haz clic para escribir"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "Suavizado"
+  },
+  "easeOut": {
+    "message": "Final suave"
+  },
+  "easeInOut": {
+    "message": "Inicio y final"
+  },
+  "spring": {
+    "message": "Resorte"
+  },
+  "linear": {
+    "message": "Lineal"
+  },
+  "width": {
+    "message": "Grosor"
+  },
+  "widthPx": {
+    "message": "Grosor del cursor en píxeles"
+  },
+  "widthLabel": {
+    "message": "Grosor del cursor"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "Parpadeo"
+  },
+  "hexColor": {
+    "message": "Color hexadecimal"
+  },
+  "pickColor": {
+    "message": "Tomar un color de la pantalla"
+  },
+  "matchText": {
+    "message": "Del texto"
+  },
+  "saturationBrightness": {
+    "message": "Saturación y brillo"
+  },
+  "hue": {
+    "message": "Tono"
+  },
+  "opacity": {
+    "message": "Opacidad"
+  },
+  "rainbow": {
+    "message": "Arcoíris"
+  },
+  "speed": {
+    "message": "Velocidad"
+  },
+  "rainbowSpeed": {
+    "message": "Velocidad del arcoíris"
+  },
+  "siteOn": {
+    "message": "En $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "En $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "archivos locales"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "archivos locales"
+  }
+}

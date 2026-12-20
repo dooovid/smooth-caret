@@ -1,0 +1,29 @@
+Smooth Caret gibt jeder Website einen weichen Cursor. Wenn du tippst, klickst oder die Pfeiltasten nutzt, gleitet der Textcursor an die neue Stelle, wie in Microsoft Word, statt dorthin zu springen.
+
+FUNKTIONIERT ÜBERALL, WO DU SCHREIBST
+• Suchfelder, Formulare und Kommentarfelder
+• Textbereiche, auch mit langen umbrochenen Zeilen
+• Rich-Text-Editoren: E-Mail, Chat, Notizen und Schreib-Apps
+• Google Docs, mit derselben Gleitzeit, Breite und Farbe
+• Felder in iframes, Shadow DOM und Dialogen
+• Rechts-nach-links- und gemischter Text: Arabisch, Hebräisch, Persisch
+
+GANZ NACH DEINEM GESCHMACK
+Öffne das Popup in der Symbolleiste und probiere jede Änderung live im Testfeld aus:
+• Gleiten: wie lange er braucht, von sofort bis langsam und schwebend
+• Easing: Sanftes Ende, Anfang & Ende, Feder oder Linear
+• Breite: 1 bis 6 Pixel, dicker und besser sichtbar
+• Farbe: jede Farbe und Deckkraft, eine Pipette oder „Textfarbe“, um die Farbe der jeweiligen Seite zu behalten
+• Regenbogen: läuft im gewählten Tempo durch die Farbtöne
+• Blinken an oder aus
+• Auf einer Seite oder überall mit einem Schalter ausschalten
+
+STÖRT NICHT
+• Er fragt den Browser genau, wo du tippst, und sitzt deshalb exakt, auch bei ungewöhnlichen Abständen, skalierten Elementen, Scrollen und Zeilenumbrüchen.
+• Beim Scrollen bewegt er sich mit dem Text. Gleiten gibt es nur bei echter Bewegung.
+• Code-Editoren zeichnen ihren eigenen, deshalb lässt er sie in Ruhe.
+
+PRIVAT
+Smooth Caret läuft komplett in deinem Browser. Es sammelt nichts und sendet nichts: keine Konten, keine Analysen, keine Netzwerkanfragen. Gespeichert werden nur deine Einstellungen. In Passwortfeldern misst es Platzhalterpunkte statt deines Passworts.
+
+Open Source: https://github.com/dooovid/smooth-caret

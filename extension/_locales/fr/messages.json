@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor : curseur fluide pendant la frappe",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Curseur fluide sur tous les sites : le curseur glisse pendant la frappe, comme dans Microsoft Word. Vitesse, épaisseur, couleur.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "fr"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Mouvement"
+  },
+  "tabColor": {
+    "message": "Couleur"
+  },
+  "tryPlaceholder": {
+    "message": "Tapez ici pour l’essayer…"
+  },
+  "enabledTitle": {
+    "message": "Activer ou désactiver Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "Activé"
+  },
+  "glide": {
+    "message": "Glissement"
+  },
+  "glideDurationMs": {
+    "message": "Durée du glissement en millisecondes"
+  },
+  "glideDuration": {
+    "message": "Durée du glissement"
+  },
+  "dragHint": {
+    "message": "Faites glisser sur le côté pour régler, ou cliquez pour saisir"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "Accélération"
+  },
+  "easeOut": {
+    "message": "Fin douce"
+  },
+  "easeInOut": {
+    "message": "Début et fin"
+  },
+  "spring": {
+    "message": "Ressort"
+  },
+  "linear": {
+    "message": "Linéaire"
+  },
+  "width": {
+    "message": "Épaisseur"
+  },
+  "widthPx": {
+    "message": "Épaisseur du curseur en pixels"
+  },
+  "widthLabel": {
+    "message": "Épaisseur du curseur"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "Clignotement"
+  },
+  "hexColor": {
+    "message": "Couleur hexadécimale"
+  },
+  "pickColor": {
+    "message": "Prélever une couleur à l’écran"
+  },
+  "matchText": {
+    "message": "Suit le texte"
+  },
+  "saturationBrightness": {
+    "message": "Saturation et luminosité"
+  },
+  "hue": {
+    "message": "Teinte"
+  },
+  "opacity": {
+    "message": "Opacité"
+  },
+  "rainbow": {
+    "message": "Arc-en-ciel"
+  },
+  "speed": {
+    "message": "Vitesse"
+  },
+  "rainbowSpeed": {
+    "message": "Vitesse de l’arc-en-ciel"
+  },
+  "siteOn": {
+    "message": "Sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "Pour les $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "fichiers locaux"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "fichiers locaux"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: 타이핑할 때 부드럽게 움직이는 커서",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "모든 사이트에서 부드러운 커서: 입력할 때 텍스트 커서가 Microsoft Word처럼 미끄러지듯 움직입니다. 속도, 두께, 색상을 설정하세요.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "ko"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "움직임"
+  },
+  "tabColor": {
+    "message": "색상"
+  },
+  "tryPlaceholder": {
+    "message": "여기에 입력해 보세요…"
+  },
+  "enabledTitle": {
+    "message": "Smooth Caret 켜기/끄기"
+  },
+  "enabledLabel": {
+    "message": "사용"
+  },
+  "glide": {
+    "message": "이동 시간"
+  },
+  "glideDurationMs": {
+    "message": "이동 시간(밀리초)"
+  },
+  "glideDuration": {
+    "message": "이동 시간"
+  },
+  "dragHint": {
+    "message": "옆으로 드래그해 조절하거나 클릭해 입력"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "이징"
+  },
+  "easeOut": {
+    "message": "감속"
+  },
+  "easeInOut": {
+    "message": "가감속"
+  },
+  "spring": {
+    "message": "스프링"
+  },
+  "linear": {
+    "message": "등속"
+  },
+  "width": {
+    "message": "두께"
+  },
+  "widthPx": {
+    "message": "커서 두께(픽셀)"
+  },
+  "widthLabel": {
+    "message": "커서 두께"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "깜박임"
+  },
+  "hexColor": {
+    "message": "16진수 색상"
+  },
+  "pickColor": {
+    "message": "화면에서 색상 선택"
+  },
+  "matchText": {
+    "message": "텍스트 색상"
+  },
+  "saturationBrightness": {
+    "message": "채도 및 명도"
+  },
+  "hue": {
+    "message": "색조"
+  },
+  "opacity": {
+    "message": "불투명도"
+  },
+  "rainbow": {
+    "message": "무지개"
+  },
+  "speed": {
+    "message": "속도"
+  },
+  "rainbowSpeed": {
+    "message": "무지개 속도"
+  },
+  "siteOn": {
+    "message": "$SITE$에서 사용",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "$FILES$에서 사용",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "로컬 파일"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "로컬 파일"
+  }
+}

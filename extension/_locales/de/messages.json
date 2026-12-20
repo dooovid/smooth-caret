@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: weicher Textcursor beim Tippen",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Ein weicher Cursor auf jeder Website: Der Textcursor gleitet beim Tippen wie in Microsoft Word. Tempo, Breite und Farbe einstellbar.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "de"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Bewegung"
+  },
+  "tabColor": {
+    "message": "Farbe"
+  },
+  "tryPlaceholder": {
+    "message": "Hier tippen und ausprobieren…"
+  },
+  "enabledTitle": {
+    "message": "Smooth Caret ein- oder ausschalten"
+  },
+  "enabledLabel": {
+    "message": "Aktiviert"
+  },
+  "glide": {
+    "message": "Gleiten"
+  },
+  "glideDurationMs": {
+    "message": "Gleitdauer in Millisekunden"
+  },
+  "glideDuration": {
+    "message": "Gleitdauer"
+  },
+  "dragHint": {
+    "message": "Zum Einstellen seitwärts ziehen, zum Eintippen klicken"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "Easing"
+  },
+  "easeOut": {
+    "message": "Sanftes Ende"
+  },
+  "easeInOut": {
+    "message": "Anfang & Ende"
+  },
+  "spring": {
+    "message": "Feder"
+  },
+  "linear": {
+    "message": "Linear"
+  },
+  "width": {
+    "message": "Breite"
+  },
+  "widthPx": {
+    "message": "Cursorbreite in Pixeln"
+  },
+  "widthLabel": {
+    "message": "Cursorbreite"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "Blinken"
+  },
+  "hexColor": {
+    "message": "Hex-Farbe"
+  },
+  "pickColor": {
+    "message": "Farbe vom Bildschirm aufnehmen"
+  },
+  "matchText": {
+    "message": "Textfarbe"
+  },
+  "saturationBrightness": {
+    "message": "Sättigung und Helligkeit"
+  },
+  "hue": {
+    "message": "Farbton"
+  },
+  "opacity": {
+    "message": "Deckkraft"
+  },
+  "rainbow": {
+    "message": "Regenbogen"
+  },
+  "speed": {
+    "message": "Tempo"
+  },
+  "rainbowSpeed": {
+    "message": "Regenbogen-Tempo"
+  },
+  "siteOn": {
+    "message": "Auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "Für $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "lokale Dateien"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "lokale Dateien"
+  }
+}

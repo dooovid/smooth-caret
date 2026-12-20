@@ -1,0 +1,29 @@
+Smooth Caret memberi setiap situs kursor yang halus. Saat Anda mengetik, mengeklik, atau memakai tombol panah, kursor teks meluncur ke posisi barunya seperti di Microsoft Word, bukan melompat.
+
+BERFUNGSI DI MANA PUN ANDA MENGETIK
+• Kotak pencarian, formulir, dan kolom komentar
+• Area teks, termasuk baris panjang yang terbungkus
+• Editor teks kaya: email, chat, catatan, dan aplikasi menulis
+• Google Docs, dengan luncuran, ketebalan, dan warna yang sama
+• Kolom di dalam iframe, shadow DOM, dan dialog
+• Teks kanan-ke-kiri dan campuran: Arab, Ibrani, Persia
+
+SESUAI SELERA
+Buka popup di toolbar dan coba setiap perubahan langsung di kolom ujinya:
+• Luncuran: berapa lama sampai tujuan, dari instan hingga pelan dan lembut
+• Kurva gerak: Akhir halus, Awal & akhir, Pegas, atau Linear
+• Ketebalan: 1 sampai 6 piksel, lebih tebal dan mudah dilihat
+• Warna: warna dan opasitas apa saja, pipet warna, atau “Ikuti teks” agar warna tiap situs tetap
+• Pelangi: berganti warna dengan kecepatan pilihan Anda
+• Kedip aktif atau nonaktif
+• Matikan di satu situs, atau di mana saja, dengan satu tombol
+
+TIDAK MENGGANGGU
+• Ia menanyakan langsung ke browser di mana Anda mengetik, jadi posisinya pas, bahkan dengan padding tak biasa, elemen yang diskalakan, scroll, dan baris terbungkus.
+• Saat menggulir, ia ikut bergerak bersama teks. Hanya meluncur saat benar-benar berpindah.
+• Editor kode menggambar miliknya sendiri, jadi ia tidak mengusiknya.
+
+PRIVAT
+Smooth Caret berjalan sepenuhnya di browser Anda. Tidak mengumpulkan dan tidak mengirim apa pun: tanpa akun, tanpa analitik, tanpa permintaan jaringan. Yang disimpan hanya pengaturan Anda. Di kolom kata sandi, ia mengukur titik pengganti, bukan kata sandi Anda.
+
+Sumber terbuka: https://github.com/dooovid/smooth-caret

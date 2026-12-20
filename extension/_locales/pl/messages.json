@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: płynny kursor podczas pisania",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Płynny kursor na każdej stronie: kursor tekstowy sunie przy pisaniu, jak w Microsoft Word. Ustaw szybkość, grubość i kolor.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "pl"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Ruch"
+  },
+  "tabColor": {
+    "message": "Kolor"
+  },
+  "tryPlaceholder": {
+    "message": "Pisz tutaj, aby wypróbować…"
+  },
+  "enabledTitle": {
+    "message": "Włącz lub wyłącz Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "Włączone"
+  },
+  "glide": {
+    "message": "Przesuwanie"
+  },
+  "glideDurationMs": {
+    "message": "Czas przesuwania w milisekundach"
+  },
+  "glideDuration": {
+    "message": "Czas przesuwania"
+  },
+  "dragHint": {
+    "message": "Przeciągnij w bok, aby dostosować, lub kliknij, aby wpisać"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "Wygładzanie"
+  },
+  "easeOut": {
+    "message": "Na końcu"
+  },
+  "easeInOut": {
+    "message": "Obustronne"
+  },
+  "spring": {
+    "message": "Sprężyna"
+  },
+  "linear": {
+    "message": "Liniowe"
+  },
+  "width": {
+    "message": "Grubość"
+  },
+  "widthPx": {
+    "message": "Grubość kursora w pikselach"
+  },
+  "widthLabel": {
+    "message": "Grubość kursora"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "Miganie"
+  },
+  "hexColor": {
+    "message": "Kolor szesnastkowy"
+  },
+  "pickColor": {
+    "message": "Pobierz kolor z ekranu"
+  },
+  "matchText": {
+    "message": "Jak tekst"
+  },
+  "saturationBrightness": {
+    "message": "Nasycenie i jasność"
+  },
+  "hue": {
+    "message": "Odcień"
+  },
+  "opacity": {
+    "message": "Krycie"
+  },
+  "rainbow": {
+    "message": "Tęcza"
+  },
+  "speed": {
+    "message": "Tempo"
+  },
+  "rainbowSpeed": {
+    "message": "Tempo tęczy"
+  },
+  "siteOn": {
+    "message": "Na $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "Dla $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "plików lokalnych"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "plików lokalnych"
+  }
+}

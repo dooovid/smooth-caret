@@ -88,7 +88,7 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
   position: absolute;
   top: 2px;
   bottom: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: calc(50% - 2px);
   border-radius: 6px;
   background: var(--metal);
@@ -96,6 +96,7 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
   transition: translate .45s var(--ease);
 }
 .ui[data-tab="color"] .tab_pill { translate: 100% 0; }
+.ui[data-tab="color"]:dir(rtl) .tab_pill { translate: -100% 0; }
 .tab {
   position: relative;
   border: 0;
@@ -119,7 +120,9 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
    the waiting panel, parked 12px to one side, nor the slide between tabs can
    push the content wider. Chrome sizes the popup to its content, so any
    overflow there would change the popup's width per tab. */
-.panels { display: grid; margin: 0 -14px; padding: 0 14px; overflow-x: clip; }
+/* The column is the popup's width even when a row would like more: that row
+   gives instead (the rainbow speed slider), not the whole panel. */
+.panels { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -14px; padding: 0 14px; overflow-x: clip; }
 .panel {
   grid-area: 1 / 1;
   display: flex;
@@ -139,6 +142,9 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
 }
 .ui[data-tab="motion"] #panel_color { translate: 12px 0; }
 .ui[data-tab="color"] #panel_motion { translate: -12px 0; }
+/* Right-to-left, the Color tab is on the left, so everything goes the other way. */
+.ui[data-tab="motion"]:dir(rtl) #panel_color { translate: -12px 0; }
+.ui[data-tab="color"]:dir(rtl) #panel_motion { translate: 12px 0; }
 /* Chrome stalls to build a GPU shader the first time it draws each kind of
    thing, so while the UI opens it draws everything it will need later, at an
    opacity too low to see: the hidden panel, and boxes blurred at each size the
@@ -181,7 +187,8 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
   display: flex;
   align-items: baseline;
   gap: 3px;
-  padding: 2px 7px 2px 4px;
+  padding: 2px 7px;
+  padding-inline-start: 4px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   cursor: ew-resize;
@@ -197,7 +204,7 @@ header h1 { flex: 1; font-size: 16px; font-weight: 650; letter-spacing: -.01em; 
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
-  text-align: right;
+  text-align: end;
   cursor: inherit;
   appearance: textfield;
 }
@@ -205,8 +212,10 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 
 footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 footer[hidden] { display: none; }
-footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#site_name { color: var(--muted); }
+/* "On <site>": only the site's name is cut short, wherever the language puts
+   it. pre keeps the spaces next to it, which flex would otherwise drop. */
+footer .label { display: flex; overflow: hidden; white-space: pre; }
+#site_name { overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 
 /* ---------- switch ---------- */
 
@@ -221,6 +230,10 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
 .switch_container input:checked + .switch .switch_bg { fill: var(--on); }
 .switch_container input:checked + .switch .switch_knob { x: 18px; }
 .switch_container:active input:checked + .switch .switch_knob { x: 14px; }
+/* Right-to-left, a switch is on to the left, like the sliders' fill. */
+.ui:dir(rtl) .switch_knob { x: 18px; }
+.ui:dir(rtl) .switch_container:active .switch_knob { x: 14px; }
+.ui:dir(rtl) .switch_container input:checked + .switch .switch_knob { x: 2px; }
 .switch_container.small { gap: 7px; color: var(--muted); font-size: 12px; }
 .switch_container.small .switch { width: 29px; height: 16px; }
 
@@ -238,7 +251,7 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
 /* The fill trails the value on a long ease, the signature "catch up" feel. */
 .slider_inner {
   position: absolute;
-  left: 2px;
+  inset-inline-start: 2px;
   top: 2px;
   width: 1%;
   height: 12px;
@@ -272,7 +285,8 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
   justify-content: space-between;
   gap: 6px;
   width: 140px;
-  padding: 4px 6px 4px 10px;
+  padding: 4px 6px;
+  padding-inline-start: 10px;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--field);
@@ -283,8 +297,10 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
   transition: border-radius .3s, border-color .25s;
 }
 .drop_down_main:hover { border-color: #5a5a5a; }
-.active_choice { display: inline-block; }
-.drop_down_chevron { color: var(--muted); transition: rotate .3s; }
+.active_choice { display: inline-block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.drop_down_chevron { flex: none; color: var(--muted); transition: rotate .3s; }
+/* Right-to-left it points left, and still turns to point down when open. */
+.ui:dir(rtl) .drop_down_chevron { rotate: 180deg; }
 .drop_down[data-open="true"] .drop_down_main { border-radius: 6px 6px 0 0; }
 .drop_down[data-open="true"] .drop_down_chevron { rotate: 90deg; }
 
@@ -298,7 +314,7 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
 .drop_down_menu {
   position: absolute;
   top: 100%;
-  right: 0;
+  inset-inline-end: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -404,14 +420,20 @@ footer .label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; 
   display: flex;
   align-items: center;
   gap: 7px;
-  width: 142px;
+  width: max-content;
   overflow: clip;
   overflow-clip-margin: 4px;
   transition: width .45s var(--ease), opacity .3s;
 }
 .ui:not(.rainbow) .speed { width: 0; opacity: 0; pointer-events: none; }
 .speed_label { flex: none; color: var(--muted); font-size: 12px; }
-.slider_block.mini { flex: none; width: 96px; }
+/* The one thing in the row that gives, a little, to a long label: it's 96px
+   unless the row is short of room, then down to 72px (.speed and its row are
+   let shrink for that). The margin keeps the gap to the switch it had when
+   .speed was a fixed 142px. */
+.slider_block.mini { flex: 0 1 auto; width: 96px; min-width: 72px; margin-inline-end: 6px; }
+.rainbow_controls, .speed { min-width: 0; }
+.rainbow_label, .rainbow_controls .switch_container { flex: none; }
 .rainbow_label { cursor: pointer; }
 #rainbow:checked + .switch .switch_bg { fill: url(#rainbow_fill); }
 /* The label's gradient is shifted by the rainbow's current hue (popup.js),

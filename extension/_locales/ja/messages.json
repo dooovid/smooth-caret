@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor：入力中になめらかに動くカーソル",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "どのサイトでもなめらかなカーソル。入力するとテキストカーソルが Microsoft Word のようにすっと動きます。速さ・太さ・色を調整できます。",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "ja"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "動き"
+  },
+  "tabColor": {
+    "message": "色"
+  },
+  "tryPlaceholder": {
+    "message": "ここに入力して試す…"
+  },
+  "enabledTitle": {
+    "message": "Smooth Caret のオン/オフ"
+  },
+  "enabledLabel": {
+    "message": "有効"
+  },
+  "glide": {
+    "message": "移動時間"
+  },
+  "glideDurationMs": {
+    "message": "移動時間（ミリ秒）"
+  },
+  "glideDuration": {
+    "message": "移動時間"
+  },
+  "dragHint": {
+    "message": "左右にドラッグして調整、クリックして入力"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "イージング"
+  },
+  "easeOut": {
+    "message": "減速"
+  },
+  "easeInOut": {
+    "message": "加減速"
+  },
+  "spring": {
+    "message": "バネ"
+  },
+  "linear": {
+    "message": "等速"
+  },
+  "width": {
+    "message": "太さ"
+  },
+  "widthPx": {
+    "message": "カーソルの太さ（ピクセル）"
+  },
+  "widthLabel": {
+    "message": "カーソルの太さ"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "点滅"
+  },
+  "hexColor": {
+    "message": "16 進カラー"
+  },
+  "pickColor": {
+    "message": "画面から色を取得"
+  },
+  "matchText": {
+    "message": "文字色"
+  },
+  "saturationBrightness": {
+    "message": "彩度と明度"
+  },
+  "hue": {
+    "message": "色相"
+  },
+  "opacity": {
+    "message": "不透明度"
+  },
+  "rainbow": {
+    "message": "レインボー"
+  },
+  "speed": {
+    "message": "速さ"
+  },
+  "rainbowSpeed": {
+    "message": "レインボーの速さ"
+  },
+  "siteOn": {
+    "message": "$SITE$ で有効",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "$FILES$ で有効",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "ローカルファイル"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "ローカルファイル"
+  }
+}

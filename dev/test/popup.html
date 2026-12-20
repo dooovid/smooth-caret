@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Popup preview</title>
+<script src="i18n-stub.js"></script>
 <script>
   // Renders ../../extension/popup.html outside the extension, with chrome.* stubbed
   // by an in-memory store that fires onChanged like the real one.
+  // ?lang=ja shows it in that language (extension/_locales).
   const store = {};
   const listeners = [];
   window.chrome = {
@@ -22,6 +24,7 @@
       onChanged: { addListener: (fn) => listeners.push(fn) },
     },
     tabs: { query: (q, cb) => cb([{ url: 'https://mail.example.com/inbox' }]) },
+    i18n: smoothCaretI18n('../../extension/', new URLSearchParams(location.search).get('lang') || 'en'),
   };
   const xhr = new XMLHttpRequest();
   xhr.open('GET', '../../extension/popup.html', false);

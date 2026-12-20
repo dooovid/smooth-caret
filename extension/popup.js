@@ -6,6 +6,8 @@ const popup = mountSmoothCaretUI(document, {
   preview: (patch) => dispatchEvent(new CustomEvent('smoothcaret:preview', { detail: patch })),
   persist: (patch) => chrome.storage.local.set(patch),
   refocusTarget: () => document.getElementById('try'),
+  // The popup's text, in the browser's language (see _locales/).
+  msg: (key, sub) => chrome.i18n.getMessage(key, sub),
   remember: {
     get(key) {
       try {

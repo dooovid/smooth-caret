@@ -1,0 +1,29 @@
+Smooth Caret mang đến con trỏ mượt cho mọi trang web. Khi bạn gõ, nhấp chuột hoặc dùng phím mũi tên, con trỏ văn bản lướt tới vị trí mới giống như trong Microsoft Word, thay vì nhảy tới đó.
+
+HOẠT ĐỘNG Ở MỌI NƠI BẠN GÕ
+• Ô tìm kiếm, biểu mẫu và ô bình luận
+• Vùng văn bản, kể cả dòng dài tự xuống dòng
+• Trình soạn thảo nâng cao: email, chat, ghi chú và ứng dụng viết
+• Google Docs, với cùng tốc độ lướt, độ dày và màu sắc
+• Ô nhập trong iframe, shadow DOM và hộp thoại
+• Văn bản từ phải sang trái và hỗn hợp: tiếng Ả Rập, Do Thái, Ba Tư
+
+THEO Ý BẠN
+Mở cửa sổ trên thanh công cụ và thử từng thay đổi ngay trong ô thử nghiệm:
+• Lướt: mất bao lâu để tới nơi, từ tức thì đến chậm và nhẹ nhàng
+• Kiểu chuyển động: Êm ở cuối, Êm hai đầu, Lò xo hoặc Tuyến tính
+• Độ dày: 1 đến 6 pixel, dày hơn và dễ nhìn hơn
+• Màu: mọi màu và độ trong suốt, công cụ hút màu, hoặc “Màu chữ” để giữ màu riêng của từng trang
+• Cầu vồng: đổi sắc màu theo tốc độ bạn chọn
+• Bật hoặc tắt nhấp nháy
+• Tắt trên một trang, hoặc mọi nơi, chỉ bằng một công tắc
+
+KHÔNG GÂY VƯỚNG
+• Nó hỏi trực tiếp trình duyệt bạn đang gõ ở đâu, nên luôn khớp chính xác, kể cả với lề lạ, phần tử bị phóng to thu nhỏ, cuộn trang và xuống dòng.
+• Khi cuộn trang, nó di chuyển cùng chữ. Chỉ lướt khi thật sự đổi vị trí.
+• Trình soạn thảo mã tự vẽ của riêng chúng, nên nó không động vào.
+
+RIÊNG TƯ
+Smooth Caret chạy hoàn toàn trong trình duyệt của bạn. Không thu thập và không gửi gì cả: không tài khoản, không phân tích, không yêu cầu mạng. Nó chỉ lưu cài đặt của bạn. Trong ô mật khẩu, nó đo các dấu chấm thay thế chứ không đo mật khẩu của bạn.
+
+Mã nguồn mở: https://github.com/dooovid/smooth-caret
