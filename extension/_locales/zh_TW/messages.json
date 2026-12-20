@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor：打字時平滑移動的游標",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "在任何網站上使用平滑游標：打字時，文字游標會像在 Microsoft Word 裡一樣平滑滑動。可調整速度、粗細和顏色。",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "zh-TW"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "動態"
+  },
+  "tabColor": {
+    "message": "顏色"
+  },
+  "tryPlaceholder": {
+    "message": "在這裡打字試試看…"
+  },
+  "enabledTitle": {
+    "message": "開啟或關閉 Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "已啟用"
+  },
+  "glide": {
+    "message": "滑動"
+  },
+  "glideDurationMs": {
+    "message": "滑動時間（毫秒）"
+  },
+  "glideDuration": {
+    "message": "滑動時間"
+  },
+  "dragHint": {
+    "message": "左右拖曳來調整，或點一下輸入數值"
+  },
+  "unitMs": {
+    "message": "ms"
+  },
+  "easing": {
+    "message": "緩動"
+  },
+  "easeOut": {
+    "message": "緩出"
+  },
+  "easeInOut": {
+    "message": "緩入緩出"
+  },
+  "spring": {
+    "message": "彈簧"
+  },
+  "linear": {
+    "message": "等速"
+  },
+  "width": {
+    "message": "粗細"
+  },
+  "widthPx": {
+    "message": "游標粗細（像素）"
+  },
+  "widthLabel": {
+    "message": "游標粗細"
+  },
+  "unitPx": {
+    "message": "px"
+  },
+  "blink": {
+    "message": "閃爍"
+  },
+  "hexColor": {
+    "message": "十六進位色碼"
+  },
+  "pickColor": {
+    "message": "從螢幕上擷取顏色"
+  },
+  "matchText": {
+    "message": "跟隨文字"
+  },
+  "saturationBrightness": {
+    "message": "飽和度與亮度"
+  },
+  "hue": {
+    "message": "色相"
+  },
+  "opacity": {
+    "message": "不透明度"
+  },
+  "rainbow": {
+    "message": "彩虹"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "rainbowSpeed": {
+    "message": "彩虹速度"
+  },
+  "siteOn": {
+    "message": "在 $SITE$ 上啟用",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "在$FILES$中啟用",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "本機檔案"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "本機檔案"
+  }
+}

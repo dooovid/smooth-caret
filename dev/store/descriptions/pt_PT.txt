@@ -1,0 +1,29 @@
+Smooth Caret dá a qualquer site um cursor suave. Quando escreve, clica ou usa as setas, o cursor de texto desliza até à nova posição, como no Microsoft Word, em vez de saltar.
+
+FUNCIONA ONDE ESCREVE
+• Caixas de pesquisa, formulários e comentários
+• Áreas de texto, incluindo linhas longas
+• Editores de texto formatado: e-mail, chat, notas e aplicações de escrita
+• Google Docs, com o mesmo deslizamento, espessura e cor
+• Campos dentro de iframes, shadow DOM e caixas de diálogo
+• Texto da direita para a esquerda e misto: árabe, hebraico, persa
+
+À SUA MANEIRA
+Abra a janela pop-up na barra de ferramentas e experimente cada ajuste em tempo real no campo de teste:
+• Deslizamento: quanto tempo demora a chegar, de instantâneo a lento e flutuante
+• Suavização: Fim suave, Início e fim, Mola ou Linear
+• Espessura: de 1 a 6 píxeis, mais grosso e fácil de ver
+• Cor: qualquer cor e opacidade, conta-gotas, ou “Cor do texto” para manter a cor de cada site
+• Arco-íris: percorre as cores à velocidade que escolher
+• Piscar ligado ou desligado
+• Desative-o num site, ou em todos, com um único botão
+
+NÃO INCOMODA
+• Pergunta ao navegador exatamente onde está a escrever, por isso fica sempre alinhado, mesmo com margens invulgares, elementos redimensionados, deslocamento da página e quebras de linha.
+• Quando desloca a página, acompanha o texto. Só desliza quando muda mesmo de lugar.
+• Os editores de código desenham o seu próprio, por isso não lhes toca.
+
+PRIVADO
+Smooth Caret funciona inteiramente no seu navegador. Não recolhe nem envia nada: sem contas, sem estatísticas, sem pedidos de rede. Só guarda as suas definições. Nos campos de palavra-passe, mede pontos de preenchimento em vez da sua palavra-passe.
+
+Código aberto: https://github.com/dooovid/smooth-caret

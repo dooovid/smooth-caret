@@ -126,7 +126,7 @@ function staticChecks() {
   const CURSOR = {
     en: 'cursor', es: 'cursor', pt_BR: 'cursor', fr: 'curseur', de: 'cursor', it: 'cursore', ru: 'курсор',
     pl: 'kursor', tr: 'imleç', ja: 'カーソル', ko: '커서', zh_CN: '光标', id: 'kursor', vi: 'con trỏ',
-    ar: 'مؤشر', he: 'סמן', fa: 'نشانگر',
+    ar: 'مؤشر', he: 'סמן', fa: 'نشانگر', zh_TW: '游標', uk: 'курсор', pt_PT: 'cursor',
   };
   const SETTINGS = ['glide', 'easing', 'easeOut', 'easeInOut', 'spring', 'linear', 'width', 'blink', 'matchText', 'rainbow'];
   for (const code of locales) {

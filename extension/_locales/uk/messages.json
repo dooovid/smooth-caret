@@ -1,0 +1,124 @@
+{
+  "appName": {
+    "message": "Smooth Caret – Smooth Cursor: плавний курсор під час набору тексту",
+    "description": "Extension name, shown as the store listing title. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "Плавний курсор на кожному сайті: текстовий курсор ковзає під час набору, як у Microsoft Word. Налаштуйте швидкість, товщину й колір.",
+    "description": "Extension summary, shown under the title in the store. Max 132 characters."
+  },
+  "lang": {
+    "message": "uk"
+  },
+  "dir": {
+    "message": "ltr"
+  },
+  "tabMotion": {
+    "message": "Рух"
+  },
+  "tabColor": {
+    "message": "Колір"
+  },
+  "tryPlaceholder": {
+    "message": "Спробуйте надрукувати тут…"
+  },
+  "enabledTitle": {
+    "message": "Увімкнути чи вимкнути Smooth Caret"
+  },
+  "enabledLabel": {
+    "message": "Увімкнено"
+  },
+  "glide": {
+    "message": "Ковзання"
+  },
+  "glideDurationMs": {
+    "message": "Тривалість ковзання в мілісекундах"
+  },
+  "glideDuration": {
+    "message": "Тривалість ковзання"
+  },
+  "dragHint": {
+    "message": "Потягніть убік, щоб змінити, або клацніть, щоб ввести число"
+  },
+  "unitMs": {
+    "message": "мс"
+  },
+  "easing": {
+    "message": "Плавність"
+  },
+  "easeOut": {
+    "message": "Наприкінці"
+  },
+  "easeInOut": {
+    "message": "З обох боків"
+  },
+  "spring": {
+    "message": "Пружина"
+  },
+  "linear": {
+    "message": "Рівномірно"
+  },
+  "width": {
+    "message": "Товщина"
+  },
+  "widthPx": {
+    "message": "Товщина курсора в пікселях"
+  },
+  "widthLabel": {
+    "message": "Товщина курсора"
+  },
+  "unitPx": {
+    "message": "пкс"
+  },
+  "blink": {
+    "message": "Блимання"
+  },
+  "hexColor": {
+    "message": "Колір у HEX"
+  },
+  "pickColor": {
+    "message": "Узяти колір з екрана"
+  },
+  "matchText": {
+    "message": "Як текст"
+  },
+  "saturationBrightness": {
+    "message": "Насиченість і яскравість"
+  },
+  "hue": {
+    "message": "Відтінок"
+  },
+  "opacity": {
+    "message": "Непрозорість"
+  },
+  "rainbow": {
+    "message": "Веселка"
+  },
+  "speed": {
+    "message": "Швидкість"
+  },
+  "rainbowSpeed": {
+    "message": "Швидкість веселки"
+  },
+  "siteOn": {
+    "message": "На $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "localFilesOn": {
+    "message": "Для $FILES$",
+    "placeholders": {
+      "files": {
+        "content": "$1",
+        "example": "локальних файлів"
+      }
+    }
+  },
+  "localFiles": {
+    "message": "локальних файлів"
+  }
+}
