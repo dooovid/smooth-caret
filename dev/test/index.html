@@ -337,6 +337,23 @@ And here.</textarea></div></div>
     return { id: el.id || 'shadow-input', tested, skipped, worstPx: +worst.toFixed(3), fails: fails.slice(0, 8), failCount: fails.length };
   }
 
+  // At the start of a text node with text before it on the line, Chrome draws
+  // its caret at the end of that text, as tall as that text is. A collapsed
+  // range still reports the node's own start; screenshots show the difference
+  // where the font size changes.
+  function endOfTextBefore(n, at) {
+    const block = (t) => t.parentElement.closest('p, h2, li, div');
+    const walker = document.createTreeWalker(block(n), NodeFilter.SHOW_TEXT);
+    walker.currentNode = n;
+    const before = walker.previousNode();
+    if (!before || block(before) !== block(n)) return null;
+    const range = document.createRange();
+    range.setStart(before, before.length - 1);
+    range.setEnd(before, before.length);
+    const r = [...range.getClientRects()].at(-1);
+    return r && r.bottom > at.top && r.top < at.bottom && r.right <= at.left + 0.5 ? { left: r.right, top: r.top } : null;
+  }
+
   function checkEditable(el) {
     const fails = [];
     let tested = 0;
@@ -349,8 +366,9 @@ And here.</textarea></div></div>
         const p = __smoothCaretDebug.target(el);
         const native = sel.getRangeAt(0).getClientRects()[0];
         tested++;
-        if (!p || !native || Math.abs(p.x - native.left) > 0.5 || Math.abs(p.y - native.top) > 0.5) {
-          fails.push({ text: n.data.slice(0, 12), k, p, native: native && { x: native.left, y: native.top } });
+        const drawn = k === 0 && native ? endOfTextBefore(n, native) || native : native;
+        if (!p || !native || Math.abs(p.x - drawn.left) > 0.5 || Math.abs(p.y - drawn.top) > 0.5) {
+          fails.push({ text: n.data.slice(0, 12), k, p, native: native && { x: drawn.left, y: drawn.top } });
         }
       }
     }
@@ -822,6 +840,307 @@ And here.</textarea></div></div>
       check(mode + ': lets go when focus leaves the host', __smoothCaretDebug.active === away, __smoothCaretDebug.active);
       host.remove();
     }
+    return { passed: passed.length, failed };
+  };
+
+  // A place for the checks below to put a field: out of the page's way, with
+  // the caret landing at once. frames() lets the caret loop run.
+  async function stage(run) {
+    const passed = [];
+    const failed = [];
+    const was = __smoothCaretDebug.set({ duration: 0, blink: false });
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:50;background:#fff;padding:20px;font:20px/1.5 Arial';
+    document.body.append(wrap);
+    const frames = async (n = 3) => {
+      for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+    };
+    const check = (name, ok, detail) => (ok ? passed.push(name) : failed.push({ name, detail }));
+    const put = (html) => {
+      wrap.innerHTML = html;
+      return wrap.firstElementChild;
+    };
+    try {
+      await run({ wrap, put, frames, check });
+    } finally {
+      wrap.remove();
+      __smoothCaretDebug.set(was);
+    }
+    return { passed: passed.length, failed };
+  }
+
+  const charRect = (node, i) => {
+    const range = document.createRange();
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    return [...range.getClientRects()].find((r) => r.width) || range.getBoundingClientRect();
+  };
+
+  // Which line the caret goes on where two lines meet, by what put it there,
+  // and where it goes next to things that aren't text. Up to 1.0.14 these
+  // were a line or more off.
+  window.runLineChecks = () => stage(async ({ put, frames, check }) => {
+    const TEXT = 'The quick brown fox jumps over the lazy dog';
+    const press = (key, more) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...more }));
+    const near = (a, b) => Math.abs(a - b) < 1.5;
+    const mac = /Mac/.test(navigator.platform);
+    for (const lineHeight of [1, 1.5, 4]) {
+      for (const kind of ['contenteditable', 'textarea']) {
+        const css = `width:190px;padding:0;border:0;font:20px/${lineHeight} Arial;height:400px`;
+        const el = put(kind === 'textarea' ? `<textarea style="${css}">${TEXT}</textarea>` : `<div contenteditable style="${css}">${TEXT}</div>`);
+        // The text in a plain element, to read the wrap from.
+        const ref = document.createElement('div');
+        ref.style.cssText = css + ';position:absolute;left:20px;top:20px;visibility:hidden';
+        ref.textContent = TEXT;
+        el.after(ref);
+        const node = ref.firstChild;
+        let k = 1;
+        while (charRect(node, k).top < charRect(node, 0).top + 5 || TEXT[k] === ' ') k++;
+        const upper = charRect(node, k - 2);
+        const lower = charRect(node, k);
+        const go = (at) => (kind === 'textarea' ? el.setSelectionRange(at, at) : getSelection().collapse(el.firstChild, at));
+        const name = (what) => `${what}, ${kind}, line-height ${lineHeight}`;
+        const on = (what, line) => {
+          const c = __smoothCaretDebug.caretRect();
+          const y = line === 'upper' ? upper.top : lower.top;
+          const x = line === 'upper' ? c.left > upper.right - 2 : near(c.left + 1, lower.left);
+          check(name(what), near(c.top, y) && x, { x: c.left, y: c.top, upper: upper.top, lower: lower.top });
+        };
+        // The press gives the field focus, so it comes before focusin.
+        el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true, clientX: 205, clientY: upper.top + upper.height / 2 }));
+        el.focus();
+        go(k);
+        await frames();
+        on('click past the end of the line gives focus', 'upper');
+        go(2);
+        await frames();
+        go(k);
+        await frames();
+        on('set from script', 'lower');
+        press('End');
+        go(k);
+        await frames();
+        on('End', 'upper');
+        if (mac) {
+          press('ArrowLeft');
+          go(2);
+          await frames();
+          press('ArrowRight', { metaKey: true });
+          go(k);
+          await frames();
+          on('Cmd+Right', 'upper');
+          press('c', { metaKey: true });
+          await frames();
+          on('Cmd+C after it', 'upper');
+        }
+        press('ArrowRight');
+        await frames();
+        on('Right', 'lower');
+        go(k + 3);
+        await frames();
+        press('ArrowUp');
+        go(k);
+        await frames();
+        on('Up to the end of the line above', 'upper');
+        go(2);
+        await frames();
+        press('ArrowDown');
+        go(k);
+        await frames();
+        on('Down to the start of the line below', 'lower');
+      }
+    }
+
+    // Two line breaks at the end of preformatted text.
+    let el = put('<div contenteditable style="white-space:pre-wrap;width:200px">abc\n\n</div>');
+    el.focus();
+    const first = charRect(el.firstChild, 0);
+    for (const [k, line] of [[3, 0], [4, 1]]) {
+      getSelection().collapse(el.firstChild, k);
+      await frames();
+      const c = __smoothCaretDebug.caretRect();
+      check(`after ${k - 3} of two final newlines`, near(c.top, first.top + line * 30), { y: c.top, first: first.top });
+    }
+
+    // Around a mention that can't be edited, and never in it.
+    el = put('<div contenteditable>hi <span contenteditable="false" style="padding:2px 6px;background:#cde">@bob</span></div>');
+    el.focus();
+    const chip = el.querySelector('span');
+    getSelection().collapse(el, 2);
+    await frames();
+    check('after a mention', near(__smoothCaretDebug.caretRect().left + 1, chip.getBoundingClientRect().right), __smoothCaretDebug.caretRect());
+    getSelection().collapse(chip.firstChild, 2);
+    check('none inside a mention', __smoothCaretDebug.target(el) === null);
+
+    // At the start of padded inline code Chrome's caret is still outside it.
+    el = put('<div contenteditable>use <code style="padding:0 8px;font-size:14px">npm</code></div>');
+    el.focus();
+    getSelection().collapse(el.querySelector('code').firstChild, 0);
+    await frames();
+    const space = charRect(el.firstChild, 3);
+    check('before inline code', near(__smoothCaretDebug.caretRect().left + 1, space.right) && near(__smoothCaretDebug.caretRect().height, space.height), __smoothCaretDebug.caretRect());
+  });
+
+  // Fields that styles, scripts or their own markup turn into something
+  // unusual. Up to 1.0.14 each of these had its caret in the wrong place, or
+  // none at all.
+  window.runFieldChecks = () => stage(async ({ wrap, put, frames, check }) => {
+    // Chrome's own caret for the point where ours is.
+    const agrees = (name) => {
+      const c = __smoothCaretDebug.caretRect();
+      const el = document.activeElement;
+      const p = document.caretPositionFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+      const q = p && p.offsetNode === el && p.getClientRect();
+      const ok = q && p.offset === el.selectionStart && Math.abs(q.left - c.left - c.width / 2) < 1.5 && Math.abs(q.top - c.top) < 1.5;
+      check(name, ok, { caret: c.toJSON(), chrome: q && q.toJSON(), offset: p && p.offset });
+    };
+    const field = async (name, html, k) => {
+      put(html);
+      const el = wrap.querySelector('input, textarea');
+      el.focus();
+      if (k != null) el.setSelectionRange(k, k);
+      await frames();
+      agrees(name);
+      return el;
+    };
+    const css = 'font:20px Arial;width:300px;padding:8px';
+    for (const align of ['center', 'right', 'end']) {
+      await field(`search field, text-align: ${align}`, `<input type="search" style="${css};text-align:${align}" value="Hello world">`, 5);
+    }
+    await field('field with a datalist, right-aligned', `<div><input list="stage-list" style="${css};text-align:right" value="Hello world"><datalist id="stage-list"><option>a</option></datalist></div>`, 5);
+    for (const at of ['center', 'end']) {
+      await field(`textarea, align-content: ${at}`, `<textarea style="${css};height:160px;align-content:${at}">Hello</textarea>`, 5);
+    }
+    await field('text-transform: capitalize', `<input style="${css};text-transform:capitalize" value="willow wild world">`, 3);
+    await field('Turkish uppercase', `<input lang="tr" style="${css};text-transform:uppercase" value="iiiiiiiiiiiiiiii">`, 14);
+    await field('hyphens in German', `<textarea lang="de" style="${css};width:180px;height:200px;hyphens:auto">Donaudampfschifffahrtsgesellschaft Rechtsschutzversicherungsgesellschaften Wort</textarea>`, 76);
+    await field('letter-spacing, a space at the wrap', `<textarea style="${css};width:120px;height:120px;letter-spacing:4px">hello you </textarea>`, 10);
+
+    // Zoom and scale on <html> reach the overlay too.
+    for (const [prop, value] of [['zoom', '1.25'], ['zoom', '0.8'], ['transform', 'scale(1.3)']]) {
+      const root = document.documentElement;
+      root.style.setProperty(prop, value);
+      root.style.transformOrigin = '0 0';
+      // The same text in a plain element right on top of the field's.
+      put(`<div style="position:relative"><input style="${css};border:0" value="Hello world"><span style="position:absolute;left:8px;top:8px;font:20px Arial">Hello</span></div>`);
+      const el = wrap.querySelector('input');
+      el.focus();
+      el.setSelectionRange(5, 5);
+      await frames();
+      const c = __smoothCaretDebug.caretRect();
+      const text = wrap.querySelector('span').getBoundingClientRect();
+      check(`<html> with ${prop}: ${value}`, Math.abs(c.left + c.width / 2 - text.right) < 2 && Math.abs(c.top - text.top) < 3, { caret: c.toJSON(), text: text.toJSON() });
+      root.style.removeProperty(prop);
+      root.style.transformOrigin = '';
+    }
+
+    // Text an upright bar doesn't fit keeps Chrome's caret.
+    for (const style of ['transform:rotate(8deg)', 'transform:scaleX(-1)', 'transform:skewX(12deg)', 'writing-mode:vertical-rl']) {
+      put(`<div style="${style}"><textarea>Hello</textarea></div>`);
+      wrap.querySelector('textarea').focus();
+      await frames();
+      check(`native caret with ${style}`, __smoothCaretDebug.active === null && getComputedStyle(document.activeElement).caretColor !== 'rgba(0, 0, 0, 0)');
+    }
+
+    // A field that isn't one yet when it gets focus.
+    let el = put(`<input style="${css}" value="Hello" readonly>`);
+    el.focus();
+    await frames();
+    el.readOnly = false;
+    document.dispatchEvent(new Event('selectionchange'));
+    await frames();
+    check('readonly taken off after focus', __smoothCaretDebug.active === el);
+
+    // The page empties itself, overlay and all.
+    el = put(`<input style="${css}" value="Hello">`);
+    el.focus();
+    await frames();
+    document.querySelector('smooth-caret-overlay').remove();
+    await frames();
+    check('the overlay comes back', !!document.querySelector('smooth-caret-overlay') && __smoothCaretDebug.caretRect().height > 0);
+
+    // The field's own anchor name still works for the page.
+    put(`<div><input style="${css};margin-left:150px;anchor-name:--mine" value="Hello"><i style="position:fixed;left:anchor(--mine left, 0px);top:0">x</i></div>`);
+    const tip = wrap.querySelector('i');
+    const before = tip.getBoundingClientRect().left;
+    wrap.querySelector('input').focus();
+    await frames();
+    check('the page keeps its anchor-name', before > 100 && tip.getBoundingClientRect().left === before, { before, after: tip.getBoundingClientRect().left });
+
+    // An email field is an email field to a page that handles Enter or submit.
+    put('<form><input type="email" value="a@b.co"></form>');
+    el = wrap.querySelector('input');
+    el.focus();
+    await frames();
+    const found = [];
+    const look = () => found.push(wrap.querySelector('[type="email"]') === el);
+    el.addEventListener('keydown', look, { once: true });
+    wrap.firstElementChild.addEventListener('submit', (e) => {
+      e.preventDefault();
+      look();
+    });
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await frames();
+    check('and swapped again after', el.getAttribute('type') !== 'email');
+    wrap.firstElementChild.requestSubmit();
+    check('[type=email] finds it on Enter and on submit', found.length === 2 && found.every(Boolean), found);
+  });
+
+  // Chrome paints an anchored box in the wrong place when its anchor is in a
+  // sticky box that's shifted inside a scroller with nothing to scroll (the
+  // message bar of an empty chat): up to 1.0.14 the caret was drawn hundreds of
+  // pixels below the field. No rect shows that, so this checks what decides it:
+  // whether the overlay is anchored. It has to be wherever scrolling works.
+  window.runStickyChecks = async () => {
+    const passed = [];
+    const failed = [];
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:50;background:#fff';
+    document.body.append(wrap);
+    const check = async (name, want) => {
+      for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+      const got = document.querySelector('smooth-caret-overlay').style.top.startsWith('anchor(');
+      const f = wrap.querySelector('textarea').getBoundingClientRect();
+      const c = __smoothCaretDebug.caretRect();
+      const inside = c.height > 0 && c.top >= f.top - 1 && c.bottom <= f.bottom + 1;
+      if (got === want && inside) passed.push(name);
+      else failed.push({ name, anchored: got, inside });
+    };
+    const bar = (sticky, before, after, scroller = 'overflow:auto') => {
+      wrap.innerHTML = `<div style="width:300px;height:400px;${scroller}"><div style="height:${before}px"></div>
+        <div style="${sticky}"><textarea style="display:block;height:40px">hello</textarea></div>
+        <div style="height:${after}px"></div></div>`;
+      wrap.querySelector('textarea').focus({ preventScroll: true });
+      return wrap.firstChild;
+    };
+    const up = 'position:sticky;bottom:200px';
+
+    let box = bar(up, 300, 0);
+    await check('empty chat: not anchored', false);
+    box.lastElementChild.style.height = '900px';
+    await check('the chat fills up: anchored', true);
+    box.scrollTop = 100;
+    await check('and stays anchored once scrolled', true);
+    box.lastElementChild.style.height = '0';
+    await check('the chat empties again: not anchored', false);
+    bar(up, 300, 0, 'overflow:hidden');
+    await check('overflow: hidden: not anchored', false);
+    bar(up, 300, 900, 'overflow:hidden');
+    await check('overflow: hidden with more below: not anchored', false);
+    box = bar(up, 300, 0);
+    box.lastElementChild.style.cssText = 'width:2000px;height:1px';
+    await check('scrolls sideways only: not anchored', false);
+    bar(up, 300, 0, 'overflow:visible');
+    await check('sticky in a fixed box with no scroller: not anchored', false);
+    box = bar('position:sticky;top:0', 50, 900);
+    box.scrollTop = 200;
+    await check('sticky header, scrolled: anchored', true);
+    box = bar('position:sticky;top:0;left:0', 50, 900);
+    box.scrollTop = 200;
+    await check('sticky on both axes, one scrolls: anchored', true);
+    bar('position:relative;top:-100px', 300, 0);
+    await check('no sticky box: anchored', true);
+    wrap.remove();
     return { passed: passed.length, failed };
   };
 
