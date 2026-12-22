@@ -7,6 +7,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Always test the extension we're packaging, even if EXTENSION points at
+# an older build for regression testing. Leave any previous ZIP alone on failure.
+echo "Running the full offline release checks..."
+EXTENSION="$PWD/extension" node dev/test/run.mjs
+node dev/test/check-popup.mjs --static
+
 VERSION=$(node -p "require('./extension/manifest.json').version")
 ZIP="dev/store/smooth-caret-$VERSION.zip"
 rm -f "$ZIP"

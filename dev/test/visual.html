@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Smooth Caret visual checks</title>
+<style>
+  body { margin: 0; min-height: 2500px; }
+  header { background: #eee; padding: 20px; top: 0; left: 0; width: 100%; }
+  input, textarea, [contenteditable] {
+    display: block; box-sizing: border-box; width: 420px; padding: 12px;
+    font: 22px/30px monospace; background: white; color: black;
+    caret-color: red; caret-animation: manual; border: 1px solid #aaa;
+  }
+</style>
+<body><main><header></header></main></body>
+<script>
+  // This page deliberately loads no extension scripts. The installed extension
+  // must find and take over the field through its normal focus listeners.
+  const header = document.querySelector('header');
+  const outer = header.parentElement;
+  const cases = {
+    'light-input': {},
+    'type-and-move': { text: 'Search' },
+    'native-fallback': {},
+    'scrolling-panel': { outer: 'overflow:auto;height:180px', scroller: true },
+    'dark-search': { dark: true, tag: 'textarea', auto: true },
+    'google-images': { dark: true, tag: 'textarea', body: 'container-type:inline-size', layer: 'fixed', scroll: 800 },
+    'size-container': { outer: 'container-type:size', layer: 'fixed' },
+    'sticky-search': { layer: 'sticky', outer: 'min-height:2000px', scroll: 600, body: 'container-type:inline-size' },
+    // An empty chat: a sticky message bar shifted up in a panel with nothing to scroll.
+    'empty-chat-bar': { layer: 'sticky', bar: ';top:auto;left:auto;bottom:400px', spacer: 600, outer: 'overflow:auto;height:900px', fills: true },
+    'nested-isolation': { outer: 'isolation:isolate', layer: 'fixed' },
+    'nested-z-index': { outer: 'position:relative;z-index:5', layer: 'fixed' },
+    'transformed-editor': { outer: 'transform:translate(60px,80px)', tag: 'div' },
+    'shadow-input': { shadow: true, layer: 'fixed' },
+    'rtl-input': { text: 'שלום עולם', rtl: true },
+    'wrapped-text': { tag: 'textarea', text: 'First line, wrapping onto another line' },
+    'modal-input': { top: 'dialog' },
+    'popover-editor': { top: 'popover', tag: 'div' },
+    'floating-header': { dynamic: true, tag: 'textarea' },
+    'cover-and-reveal': { layer: 'fixed' },
+  };
+
+  function setup(name) {
+    const c = cases[name];
+    document.body.style.cssText = c.body || '';
+    outer.style.cssText = c.outer || '';
+    header.style.cssText = c.layer ? 'position:' + c.layer + ';z-index:999' : '';
+    if (c.bar) header.style.cssText += c.bar;
+    if (c.spacer) header.before(Object.assign(document.createElement('div'), { style: 'height:' + c.spacer + 'px' }));
+    if (c.dark) header.style.background = '#202124';
+    let parent = header;
+    if (c.top) {
+      parent = document.createElement(c.top === 'dialog' ? 'dialog' : 'div');
+      header.append(parent);
+      if (c.top === 'dialog') parent.showModal();
+      else {
+        parent.popover = 'manual';
+        parent.showPopover();
+      }
+    }
+    const field = document.createElement(c.tag || 'input');
+    if (c.shadow) {
+      parent = header.attachShadow({ mode: 'closed' });
+      field.style.cssText = 'caret-color:red;caret-animation:manual;font:22px monospace;width:400px;padding:12px';
+    }
+    if (c.scroller) {
+      header.style.cssText = 'padding-top:100px;height:600px';
+    }
+    parent.append(field);
+    if (c.dark) field.style.cssText = 'background:#303134;color:white';
+    if (c.rtl) field.dir = 'rtl';
+    if (c.tag === 'div') field.contentEditable = 'true';
+    const text = c.text || 'Search results';
+    if (field.isContentEditable) field.textContent = text;
+    else field.value = text;
+    window.field = field;
+    scrollTo(0, c.scroll || 0);
+    field.focus({ preventScroll: true });
+    if (field.isContentEditable) getSelection().collapse(field.firstChild, text.length);
+    else field.setSelectionRange(text.length, text.length);
+    if (scrollY !== (c.scroll || 0)) throw new Error('Unexpected scroll position');
+  }
+</script>
