@@ -41,6 +41,8 @@
   textarea { height: 120px; line-height: 1.5; resize: vertical; }
   [contenteditable] { min-height: 70px; line-height: 1.5; }
   .showing-native :is(input, textarea, [contenteditable]) { caret-color: red; }
+  .chip { display: inline-block; padding: 0 5px; background: #dde; font-style: normal; }
+  .chip::before { content: attr(data-name); }
   #in-rtl-left { text-align: left; }
   #in-indent { text-indent: 24px; padding-right: 30px; }
 </style>
@@ -131,6 +133,18 @@ abc                                                                      </texta
   <div class="case"><b>contenteditable wrapping between CJK characters</b><div id="ce-cjk" contenteditable="true" style="width:150px">中文字符测试中文字符测试中文字符测试中文字符</div></div>
   <div class="case"><b>contenteditable, rtl, word-break: break-all</b><div id="ce-breakall-he" contenteditable="true" dir="rtl" style="width:160px;word-break:break-all">שלוםעולםמהשלומךהיוםחבר</div></div>
   <div class="case"><b>contenteditable, mixed text wrapping at bidi boundaries</b><div id="ce-wrap-mixed" contenteditable="true" style="width:365.33px;padding:6px 8px;font:17px Arial;line-height:1.5">אb1 שabc def שלום עולם ghi jkl mno שלום מה נשמע pqr stu vwx yz שלום abc def ghi jkl</div></div>
+</div>
+<h2>Images and boxes in the text, and lines that end the other way</h2>
+<div class="grid">
+  <div class="case"><b>contenteditable, rtl, emoji images between Hebrew and English</b><div id="b-img-rtl" contenteditable="true" dir="rtl">שלום<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='%23ccd'/%3E%3C/svg%3E" style="width:22px;height:22px;vertical-align:-4px">עולם abc def<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='%23ccd'/%3E%3C/svg%3E" style="width:22px;height:22px;vertical-align:-4px"></div></div>
+  <div class="case"><b>contenteditable, ltr, emoji images next to Hebrew</b><div id="b-img-ltr" contenteditable="true">hello שלום<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='%23ccd'/%3E%3C/svg%3E" style="width:22px;height:22px;vertical-align:-4px"> עולם abc</div></div>
+  <div class="case"><b>contenteditable, rtl, two images in a row</b><div id="b-img-two" contenteditable="true" dir="rtl">שלום <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='%23ccd'/%3E%3C/svg%3E" style="width:22px;height:22px;vertical-align:-4px"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='%23ccd'/%3E%3C/svg%3E" style="width:22px;height:22px;vertical-align:-4px"> abc</div></div>
+  <div class="case"><b>contenteditable, rtl, a Hebrew inline-block chip in English</b><div id="b-chip-rtl" contenteditable="true" dir="rtl">abc <i class="chip" data-name="@דנה"></i> def</div></div>
+  <div class="case"><b>contenteditable, ltr, a Latin inline-block chip in Hebrew</b><div id="b-chip-ltr" contenteditable="true">hello שלום <i class="chip" data-name="@dana"></i> עולם</div></div>
+  <div class="case"><b>Textarea, rtl, English running over a soft wrap</b><textarea id="b-run-over-wrap" dir="rtl" style="width:210px">שלום עולם office waffles, abc מאוד over</textarea></div>
+  <div class="case"><b>The same with three spaces at the wrap</b><textarea id="b-run-over-wrap3" dir="rtl" style="width:210px">שלום עולם office   waffles, abc מאוד over</textarea></div>
+  <div class="case"><b>contenteditable, rtl, lines closer than the letters are tall</b><div id="b-tight-rtl" contenteditable="true" dir="rtl" style="width:150px;line-height:1;white-space:break-spaces">שלום עולם זה טקסט ארוך מאוד עם מילים</div></div>
+  <div class="case"><b>contenteditable, ltr, Hebrew last, then a space that collapses</b><div id="b-collapsed-end" contenteditable="true">hello <i>abc שלום עולם</i> </div></div>
 </div>
 <script>
   document.getElementById('native').onchange = (e) => {
