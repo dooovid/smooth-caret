@@ -8,63 +8,12 @@
 // Serve the repo's root first (python3 -m http.server 8765), then:
 //
 //   node dev/test/check-rtl.mjs [field ids...]
-import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { withBrowser } from './browser.mjs';
 
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const URL_ = process.env.URL || 'http://localhost:8765/dev/test/rtl.html';
-const only = process.argv.slice(2);
-
-const profile = mkdtempSync(join(tmpdir(), 'smooth-caret-rtl-'));
-const chrome = spawn(CHROME, [
-  '--headless', '--hide-scrollbars', '--no-first-run', `--user-data-dir=${profile}`,
-  '--remote-debugging-port=0', 'about:blank',
-], { stdio: 'ignore' });
-
-let failed = false;
-try {
-  const portFile = join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 100));
-  const port = readFileSync(portFile, 'utf8').split('\n')[0];
-  const [page] = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter((t) => t.type === 'page');
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-
-  let id = 0;
-  const pending = new Map();
-  const waiters = [];
-  ws.addEventListener('message', ({ data }) => {
-    const msg = JSON.parse(data);
-    if (msg.id && pending.has(msg.id)) {
-      const { resolve, reject } = pending.get(msg.id);
-      pending.delete(msg.id);
-      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
-    } else if (msg.method) {
-      for (const w of waiters.splice(0)) w(msg);
-    }
-  });
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
-    pending.set(++id, { resolve, reject });
-    ws.send(JSON.stringify({ id, method, params }));
-  });
-  const evaluate = async (expression) => {
-    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
-    return result.value;
-  };
-
-  await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  const loaded = new Promise((resolve) => {
-    const check = (msg) => (msg.method === 'Page.loadEventFired' ? resolve() : waiters.push(check));
-    waiters.push(check);
-  });
-  await send('Page.navigate', { url: URL_ });
-  await loaded;
-
+export async function checkRTL({ send, evaluate, navigate }, url, only = []) {
+  await navigate(url);
+  let failed = false;
   // Chrome's caret in red, the extension's switched off so it isn't in the picture.
   await evaluate(`(() => {
     document.body.classList.add('showing-native');
@@ -167,11 +116,10 @@ try {
     console.log(`${fails.length ? '✗' : '✓'} ${fid}: ${tested} positions, ${fails.length} off, worst ${worst.toFixed(1)}px`);
     for (const f of fails.slice(0, 6)) console.log('   ', JSON.stringify(f));
   }
-  await send('Browser.close').catch(() => {});
-} finally {
-  const exited = new Promise((r) => chrome.once('exit', r));
-  chrome.kill();
-  await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  if (!ids.length || failed) throw new Error('RTL screenshot checks failed');
 }
-process.exit(failed ? 1 : 0);
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const url = process.env.URL || 'http://localhost:8765/dev/test/rtl.html';
+  await withBrowser(b => checkRTL(b, url, process.argv.slice(2)));
+}

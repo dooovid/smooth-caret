@@ -364,7 +364,17 @@ And here.</textarea></div></div>
       for (let k = 0; k <= n.length; k++) {
         sel.collapse(n, k);
         const p = __smoothCaretDebug.target(el);
-        const native = sel.getRangeAt(0).getClientRects()[0];
+        const range = sel.getRangeAt(0);
+        let native = range.getClientRects()[0];
+        // In these left-to-right fixtures a collapsed range can stay at
+        // the end of the previous line. Chrome draws the caret at the
+        // start of the following character when it wraps onto a new line.
+        if (native && k < n.length) {
+          const next = range.cloneRange();
+          next.setEnd(n, k + 1);
+          const glyph = next.getClientRects()[0];
+          if (glyph && glyph.top >= native.bottom) native = glyph;
+        }
         tested++;
         const drawn = k === 0 && native ? endOfTextBefore(n, native) || native : native;
         if (!p || !native || Math.abs(p.x - drawn.left) > 0.5 || Math.abs(p.y - drawn.top) > 0.5) {
